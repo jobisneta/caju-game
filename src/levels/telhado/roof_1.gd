@@ -204,3 +204,12 @@ func switch_character() -> void:
 			kiki.make_inactive()
 			caju.make_active()
 			current_player = caju
+
+
+func _on_escada_body_entered(body: Node2D) -> void:
+	if "na_escada" in body:
+		body.na_escada = true
+
+func _on_escada_body_exited(body: Node2D) -> void:
+	if "na_escada" in body:
+		body.na_escada = false
