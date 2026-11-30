@@ -7,11 +7,15 @@
 [ext_resource type="Texture2D" uid="uid://bhwhd4si2lnmd" path="res://assets/art/world/telhado/arvore_copa.png" id="4_epy1m"]
 [ext_resource type="Texture2D" uid="uid://boaohc6gxq2wa" path="res://assets/art/world/telhado/arvore_esq.png" id="5_ldnl6"]
 [ext_resource type="PackedScene" uid="uid://cmlkcuy4xqkcj" path="res://src/entities/player/caju.tscn" id="5_x6kwn"]
+[ext_resource type="Script" uid="uid://c7ji2jd0x7ek2" path="res://src/levels/telhado/galho_final.gd" id="6_jvno4"]
 [ext_resource type="PackedScene" uid="uid://c6v2oak8kiki1" path="res://src/entities/player/kiki.tscn" id="6_ldnl6"]
+[ext_resource type="Texture2D" uid="uid://ce32ncfoeyphr" path="res://assets/art/world/telhado/arvore_nen.png" id="6_us665"]
 [ext_resource type="PackedScene" path="res://src/ui/player_hud.tscn" id="7_ty5dn"]
+[ext_resource type="Texture2D" uid="uid://bbrrw1gtuu4gg" path="res://assets/art/world/telhado/galho_final.png" id="7_us665"]
 [ext_resource type="Texture2D" uid="uid://dcrj0o53a103t" path="res://assets/art/world/telhado/andaime.png" id="8_ldnl6"]
 [ext_resource type="AudioStream" uid="uid://c5f1fywimfbqq" path="res://assets/sounds/musica_telhado.mp3" id="8_x6kwn"]
 [ext_resource type="Texture2D" uid="uid://tcgnsbkwj6tc" path="res://assets/art/world/telhado/predio.png" id="10_epy1m"]
+[ext_resource type="AudioStream" uid="uid://cllo0c1f4t2en" path="res://assets/sounds/galho_quebrando.mp3" id="10_hx0xu"]
 [ext_resource type="Script" uid="uid://b7m8jwexpllr" path="res://src/levels/telhado/galho_ponte.gd" id="13_4xny5"]
 [ext_resource type="Texture2D" uid="uid://d3txvr4lmk0y4" path="res://assets/art/world/telhado/galho_cai.png" id="13_ty5dn"]
 [ext_resource type="Script" uid="uid://baq7mgtbix28r" path="res://src/levels/telhado/area_interacao.gd" id="15_cdyyt"]
@@ -31,6 +35,15 @@ sources/0 = SubResource("TileSetAtlasSource_taheu")
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_vjuni"]
 size = Vector2(34, 2.25)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_nce3p"]
+size = Vector2(30, 5)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_0wpe2"]
+size = Vector2(32, 4)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_ifshe"]
+size = Vector2(37, 2)
 
 [sub_resource type="SegmentShape2D" id="SegmentShape2D_gfli6"]
 a = Vector2(51, -21)
@@ -90,6 +103,9 @@ size = Vector2(31, 31)
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_uxkan"]
 size = Vector2(32, 27)
 
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_vks1q"]
+size = Vector2(20, 67)
+
 [sub_resource type="Gradient" id="Gradient_x6kwn"]
 colors = PackedColorArray(1, 1, 1, 1, 0, 0, 0, 1)
 
@@ -115,7 +131,7 @@ position = Vector2(443, 0)
 [node name="arvore_bg_7" type="Sprite2D" parent="BackgroundTrees" unique_id=1009402115]
 modulate = Color(0.65, 0.7, 0.85, 1)
 z_index = 1
-position = Vector2(1553, 299)
+position = Vector2(1746.9999, 136.99995)
 scale = Vector2(1.1125001, 1.1125001)
 texture = ExtResource("3_wbjs8")
 
@@ -129,7 +145,7 @@ texture = ExtResource("3_wbjs8")
 [node name="arvore_bg_5" type="Sprite2D" parent="BackgroundTrees" unique_id=641743324]
 modulate = Color(0.65, 0.7, 0.85, 1)
 z_index = 1
-position = Vector2(1313, 280)
+position = Vector2(1144.0001, 152)
 scale = Vector2(1.1125001, 1.4362502)
 texture = ExtResource("3_wbjs8")
 
@@ -154,14 +170,36 @@ position = Vector2(85.00001, 126)
 scale = Vector2(1.1125001, 1.1125001)
 texture = ExtResource("3_wbjs8")
 
+[node name="ForegroundTrees" type="Node2D" parent="." unique_id=198273641]
+z_index = 10
+position = Vector2(573, -2)
+
+[node name="arvore_fg_1" type="Sprite2D" parent="ForegroundTrees" unique_id=198273642]
+modulate = Color(0.18, 0.2, 0.25, 0.95)
+position = Vector2(-90, 158)
+scale = Vector2(1.8125, 1.8125)
+texture = ExtResource("3_wbjs8")
+
+[node name="arvore_fg_2" type="Sprite2D" parent="ForegroundTrees" unique_id=1201226645]
+modulate = Color(0.18, 0.2, 0.25, 0.95)
+position = Vector2(283, 156)
+scale = Vector2(1.3437496, 1.8125)
+texture = ExtResource("3_wbjs8")
+
+[node name="arvore_fg_3" type="Sprite2D" parent="ForegroundTrees" unique_id=1934886032]
+modulate = Color(0.18, 0.2, 0.25, 0.95)
+position = Vector2(1953, 207)
+scale = Vector2(1.8125, 1.8125)
+texture = ExtResource("3_wbjs8")
+
 [node name="Trees" type="Node2D" parent="." unique_id=1402018650]
 position = Vector2(482, 0)
 
 [node name="Arvore1" type="StaticBody2D" parent="Trees" unique_id=1409996305]
-position = Vector2(1602, 119)
+position = Vector2(1403, 119)
 
 [node name="Sprite2D" type="Sprite2D" parent="Trees/Arvore1" unique_id=993560196]
-position = Vector2(0, -40)
+position = Vector2(0, -97)
 texture = ExtResource("4_epy1m")
 
 [node name="Sprite2D2" type="Sprite2D" parent="Trees/Arvore1" unique_id=1486866914]
@@ -171,6 +209,72 @@ texture = ExtResource("5_ldnl6")
 [node name="CollisionShape2D" type="CollisionShape2D" parent="Trees/Arvore1" unique_id=1994554101]
 position = Vector2(-21, 41)
 shape = SubResource("RectangleShape2D_vjuni")
+
+[node name="Sprite2D3" type="Sprite2D" parent="Trees/Arvore1" unique_id=526295256]
+position = Vector2(0, -20)
+texture = ExtResource("6_us665")
+
+[node name="galho" type="Sprite2D" parent="Trees/Arvore1" unique_id=1781078457]
+position = Vector2(23.385986, 8)
+rotation = -3.1415927
+scale = Vector2(1.0361118, 1)
+texture = ExtResource("7_us665")
+
+[node name="StaticBody2D" type="StaticBody2D" parent="Trees/Arvore1/galho" unique_id=1740862107]
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Trees/Arvore1/galho/StaticBody2D" unique_id=758771320]
+position = Vector2(3.0697021, 0.5)
+shape = SubResource("RectangleShape2D_nce3p")
+
+[node name="galho2" type="Sprite2D" parent="Trees/Arvore1" unique_id=1430622551]
+position = Vector2(-22.844482, -26)
+scale = Vector2(1.0735277, 1)
+texture = ExtResource("7_us665")
+
+[node name="StaticBody2D" type="StaticBody2D" parent="Trees/Arvore1/galho2" unique_id=1784291564]
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Trees/Arvore1/galho2/StaticBody2D" unique_id=958263263]
+position = Vector2(2.6496582, 0)
+shape = SubResource("RectangleShape2D_nce3p")
+
+[node name="Coin" parent="Trees/Arvore1" unique_id=1702400801 instance=ExtResource("20_51743")]
+position = Vector2(-23, -40)
+
+[node name="arvore_final" type="Node2D" parent="." unique_id=933412673]
+position = Vector2(1392, -5)
+
+[node name="Arvore1" type="StaticBody2D" parent="arvore_final" unique_id=1637021149]
+position = Vector2(1403, 119)
+
+[node name="Sprite2D2" type="Sprite2D" parent="arvore_final/Arvore1" unique_id=1068320624]
+position = Vector2(0, 42)
+texture = ExtResource("6_us665")
+
+[node name="Sprite2D" type="Sprite2D" parent="arvore_final/Arvore1" unique_id=489977799]
+position = Vector2(0, -37)
+texture = ExtResource("4_epy1m")
+
+[node name="galho_final" type="StaticBody2D" parent="arvore_final" unique_id=1449134582]
+position = Vector2(1397, 160)
+script = ExtResource("6_jvno4")
+
+[node name="Sprite2D" type="Sprite2D" parent="arvore_final/galho_final" unique_id=1719866128]
+position = Vector2(-17, -1)
+texture = ExtResource("7_us665")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="arvore_final/galho_final" unique_id=27557520]
+position = Vector2(-15, 1)
+shape = SubResource("RectangleShape2D_0wpe2")
+
+[node name="detector_topo" type="Area2D" parent="arvore_final/galho_final" unique_id=1072525355]
+position = Vector2(3, -1)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="arvore_final/galho_final/detector_topo" unique_id=2068126148]
+position = Vector2(-20.5, 0)
+shape = SubResource("RectangleShape2D_ifshe")
+
+[node name="SomQuebrar" type="AudioStreamPlayer" parent="arvore_final/galho_final" unique_id=171497750]
+stream = ExtResource("10_hx0xu")
 
 [node name="telhado_tipo1" type="Sprite2D" parent="." unique_id=56811431]
 position = Vector2(481, 155)
@@ -190,6 +294,26 @@ position = Vector2(-0.5, -27)
 shape = SubResource("RectangleShape2D_dtg5i")
 
 [node name="direita" type="CollisionShape2D" parent="telhado_tipo1/StaticBody2D" unique_id=2115358056]
+shape = SubResource("SegmentShape2D_dtg5i")
+
+[node name="telhado2_tipo2" type="Sprite2D" parent="." unique_id=2002544306]
+position = Vector2(2580, 169)
+texture = ExtResource("4_6l4g0")
+region_enabled = true
+region_rect = Rect2(0, 0, 320, 60)
+
+[node name="StaticBody2D" type="StaticBody2D" parent="telhado2_tipo2" unique_id=745540135]
+show_behind_parent = true
+
+[node name="esquerda" type="CollisionShape2D" parent="telhado2_tipo2/StaticBody2D" unique_id=183477631]
+position = Vector2(-158, -7)
+shape = SubResource("SegmentShape2D_gfli6")
+
+[node name="cima" type="CollisionShape2D" parent="telhado2_tipo2/StaticBody2D" unique_id=159289569]
+position = Vector2(-0.5, -27)
+shape = SubResource("RectangleShape2D_dtg5i")
+
+[node name="direita" type="CollisionShape2D" parent="telhado2_tipo2/StaticBody2D" unique_id=295091855]
 shape = SubResource("SegmentShape2D_dtg5i")
 
 [node name="telhado_tipo2" type="Sprite2D" parent="." unique_id=1612343023]
@@ -214,7 +338,7 @@ position = Vector2(135, 1)
 shape = SubResource("SegmentShape2D_6or6s")
 
 [node name="telhado_tipo3" type="Sprite2D" parent="." unique_id=626722403]
-position = Vector2(1831, 50)
+position = Vector2(1656, 170)
 texture = ExtResource("4_6l4g0")
 region_enabled = true
 region_rect = Rect2(0, 120, 320, 60)
@@ -235,7 +359,7 @@ position = Vector2(135, 1)
 shape = SubResource("SegmentShape2D_6or6s")
 
 [node name="telhado2_tipo1" type="Sprite2D" parent="." unique_id=2097542161]
-position = Vector2(1841, 150)
+position = Vector2(2104, 171)
 texture = ExtResource("4_6l4g0")
 region_enabled = true
 region_rect = Rect2(0, 0, 320, 60)
@@ -275,28 +399,6 @@ collision_mask = 2
 [node name="CollisionShape2D" type="CollisionShape2D" parent="limite_baixo" unique_id=1578172215]
 position = Vector2(-139, 31)
 shape = SubResource("WorldBoundaryShape2D_vjuni")
-
-[node name="ForegroundTrees" type="Node2D" parent="." unique_id=198273641]
-z_index = 10
-position = Vector2(573, -2)
-
-[node name="arvore_fg_1" type="Sprite2D" parent="ForegroundTrees" unique_id=198273642]
-modulate = Color(0.18, 0.2, 0.25, 0.95)
-position = Vector2(-90, 158)
-scale = Vector2(1.8125, 1.8125)
-texture = ExtResource("3_wbjs8")
-
-[node name="arvore_fg_2" type="Sprite2D" parent="ForegroundTrees" unique_id=1201226645]
-modulate = Color(0.18, 0.2, 0.25, 0.95)
-position = Vector2(283, 156)
-scale = Vector2(1.3437496, 1.8125)
-texture = ExtResource("3_wbjs8")
-
-[node name="arvore_fg_3" type="Sprite2D" parent="ForegroundTrees" unique_id=1934886032]
-modulate = Color(0.18, 0.2, 0.25, 0.95)
-position = Vector2(1319, 281)
-scale = Vector2(1.8125, 1.8125)
-texture = ExtResource("3_wbjs8")
 
 [node name="predio" type="Sprite2D" parent="." unique_id=380672665]
 position = Vector2(158, 218)
@@ -413,7 +515,7 @@ shape = SubResource("RectangleShape2D_7eq50")
 position = Vector2(-131.26288, 0.3881111)
 rotation = -1.5707964
 
-[node name="Coin" parent="." unique_id=1702400801 instance=ExtResource("20_51743")]
+[node name="Coin" parent="." unique_id=312305987 instance=ExtResource("20_51743")]
 position = Vector2(1259, 122)
 
 [node name="CaixaMoeda" type="StaticBody2D" parent="." unique_id=1854699111 node_paths=PackedStringArray("reveal_item")]
@@ -442,20 +544,13 @@ collision_mask = 7
 position = Vector2(0, -0.5)
 shape = SubResource("RectangleShape2D_uxkan")
 
-[node name="CaixaPos1" type="StaticBody2D" parent="detector_caju" unique_id=457906890]
-position = Vector2(909, 64)
-script = ExtResource("17_g20j1")
+[node name="detector_mae_kiki" type="Area2D" parent="." unique_id=1754322756]
+position = Vector2(2145, 129)
+collision_mask = 15
 
-[node name="Sprite2D" type="Sprite2D" parent="detector_caju/CaixaPos1" unique_id=979232173]
-texture = ExtResource("18_51743")
-
-[node name="CollisionShape2D" type="CollisionShape2D" parent="detector_caju/CaixaPos1" unique_id=319073872]
-position = Vector2(-0.5, -0.5)
-shape = SubResource("RectangleShape2D_eskde")
-
-[node name="SomCair" type="AudioStreamPlayer" parent="detector_caju/CaixaPos1" unique_id=2590628]
-stream = ExtResource("19_eskde")
-volume_db = -5.0
+[node name="CollisionShape2D" type="CollisionShape2D" parent="detector_mae_kiki" unique_id=91458711]
+position = Vector2(1, -23.5)
+shape = SubResource("RectangleShape2D_vks1q")
 
 [node name="Caju" parent="." unique_id=189020559 instance=ExtResource("5_x6kwn")]
 position = Vector2(78, 36)
@@ -463,13 +558,13 @@ position = Vector2(78, 36)
 [node name="VisaoIluminada" type="PointLight2D" parent="Caju" unique_id=1989126118]
 position = Vector2(-2, 0)
 texture = SubResource("GradientTexture2D_dtg5i")
-texture_scale = 0.7
+texture_scale = 1.5
+height = 2.0
 
 [node name="Kiki" parent="." unique_id=124830769 instance=ExtResource("6_ldnl6")]
 position = Vector2(866, 113)
 
 [node name="FiltroEscuro" type="CanvasModulate" parent="." unique_id=4158297]
-visible = false
 color = Color(0, 0, 0.22352941, 1)
 
 [node name="musica_fundo" type="AudioStreamPlayer" parent="." unique_id=418126726]
@@ -484,3 +579,4 @@ autoplay = true
 [connection signal="body_exited" from="andaime" to="." method="_on_escada_body_exited"]
 [connection signal="body_entered" from="andaime/andaime" to="." method="_on_andaime_body_entered"]
 [connection signal="body_exited" from="andaime/andaime" to="." method="_on_andaime_body_exited"]
+[connection signal="body_shape_entered" from="detector_mae_kiki" to="." method="_on_detector_mae_kiki_body_shape_entered"]

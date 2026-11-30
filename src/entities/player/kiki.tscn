@@ -124,7 +124,7 @@ shape = SubResource("RectangleShape2D_kiki")
 [node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="." unique_id=184920194]
 position = Vector2(1, 0)
 sprite_frames = SubResource("SpriteFrames_kiki")
-animation = &"climb"
+animation = &"walk"
 
 [node name="Camera2D" type="Camera2D" parent="." unique_id=98712345]
 zoom = Vector2(0.67, 0.67)

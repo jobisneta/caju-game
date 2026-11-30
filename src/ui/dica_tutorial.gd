@@ -9,8 +9,10 @@ var _panel: PanelContainer
 var _label: Label
 var _tween: Tween
 var _ativa: bool = false
+var _tecla_fechar: Key = KEY_TAB
 
 func _ready() -> void:
+	process_mode = Node.PROCESS_MODE_ALWAYS
 	layer = 90
 	_construir_ui()
 	hide()
@@ -40,17 +42,17 @@ func _construir_ui() -> void:
 
 	add_child(_panel)
 
-func mostrar_dica(texto: String) -> void:
+func mostrar_dica(texto: String, tecla_fechar: Key = KEY_TAB) -> void:
 	if _tween and _tween.is_valid():
 		_tween.kill()
 
+	_tecla_fechar = tecla_fechar
 	_label.text = texto
 	_panel.scale = Vector2.ONE
 	_panel.modulate = Color(1, 1, 1, 0)
 	show()
 	_ativa = true
 
-	# Aguarda 1 frame para o PanelContainer calcular o tamanho exato do texto
 	await get_tree().process_frame
 	if not _ativa:
 		return
@@ -63,11 +65,8 @@ func mostrar_dica(texto: String) -> void:
 	_panel.position = pos_inicial
 
 	_tween = create_tween()
-	# 1. Aparece em destaque
 	_tween.tween_property(_panel, "modulate:a", 1.0, 0.25)
-	# 2. Fica visível por 5 segundos
-	_tween.tween_interval(5.0)
-	# 3. Encolhe e sobe para o centro superior
+	_tween.tween_interval(2.5)
 	_tween.set_parallel(true)
 	_tween.tween_property(_panel, "position", pos_topo_centro, 0.45).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
 	_tween.tween_property(_panel, "scale", Vector2(escala_final, escala_final), 0.45).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
@@ -85,7 +84,10 @@ func esconder_dica() -> void:
 	_tween.tween_callback(hide)
 
 func _unhandled_input(event: InputEvent) -> void:
-	if not _ativa:
+	if not _ativa or _tecla_fechar == KEY_NONE:
 		return
-	if event.is_action_pressed("switch_character") or event.is_action_pressed("ui_focus_next") or (event is InputEventKey and event.pressed and event.keycode == KEY_TAB):
+	if _tecla_fechar == KEY_TAB:
+		if event.is_action_pressed("switch_character") or event.is_action_pressed("ui_focus_next") or (event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_TAB):
+			esconder_dica()
+	elif event is InputEventKey and event.pressed and not event.echo and event.keycode == _tecla_fechar:
 		esconder_dica()

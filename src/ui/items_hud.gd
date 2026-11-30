@@ -7,6 +7,7 @@ extends CanvasLayer
 
 const DEFAULT_ITEM_TEXTURE = preload("res://assets/art/world/objects/bottle.png")
 const FONT = preload("res://assets/art/ui/PixelifySans-VariableFont_wght.ttf")
+const FONT_NUMEROS = preload("res://assets/art/ui/PressStart2P-Regular.ttf")
 
 @export var total_items: int = 1
 @export var current_items: int = 0
@@ -16,6 +17,7 @@ var label_prompt: Label
 var item_icon: TextureRect
 var label_count: Label
 var _is_flashing: bool = false
+
 
 func _ready() -> void:
 	layer = 10 # Mesma camada da PlayerHUD
@@ -73,8 +75,8 @@ func _build_ui() -> void:
 	label_count = Label.new()
 	label_count.name = "LabelCount"
 	label_count.text = "%d / %d" % [current_items, total_items]
-	label_count.add_theme_font_override("font", FONT) # <--- Fonte aplicada
-	label_count.add_theme_font_size_override("font_size", 8)
+	label_count.add_theme_font_override("font", FONT_NUMEROS)
+	label_count.add_theme_font_size_override("font_size", 5)
 	label_count.add_theme_color_override("font_color", Color(0.12, 0.10, 0.08))
 	hbox.add_child(label_count)
 
@@ -91,8 +93,8 @@ func _bind_existing_nodes_and_styles() -> void:
 		label_prompt.add_theme_color_override("font_color", Color(0.12, 0.10, 0.08))
 		
 	if label_count:
-		label_count.add_theme_font_override("font", FONT)
-		label_count.add_theme_font_size_override("font_size", 8)
+		label_count.add_theme_font_override("font", FONT_NUMEROS)
+		label_count.add_theme_font_size_override("font_size", 5)
 		label_count.add_theme_color_override("font_color", Color(0.12, 0.10, 0.08))
 
 func _connect_events() -> void:
@@ -101,11 +103,16 @@ func _connect_events() -> void:
 		if not bus.level_items_updated.is_connected(_on_level_items_updated):
 			bus.level_items_updated.connect(_on_level_items_updated)
 
-func setup(total: int, current: int = 0, custom_icon: Texture2D = null) -> void:
+func setup(total: int, current: int = 0, custom_icon: Texture2D = null, custom_prompt: String = "", show_icon: bool = true) -> void:
 	total_items = total
 	current_items = current
-	if custom_icon and item_icon:
-		item_icon.texture = custom_icon
+	if label_prompt and custom_prompt != "":
+		prompt_text = custom_prompt
+		label_prompt.text = custom_prompt
+	if item_icon:
+		item_icon.visible = show_icon
+		if custom_icon:
+			item_icon.texture = custom_icon
 	_update_display()
 
 func set_items_count(collected: int, total: int) -> void:

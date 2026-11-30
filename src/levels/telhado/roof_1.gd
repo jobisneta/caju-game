@@ -16,7 +16,7 @@ const ENERGIA_LUZ_CAJU: float = 0.9
 const EXIT_X_THRESHOLD: float = 4650.0
 const CAMERA_LIMIT_LEFT: int = 0
 const CAMERA_LIMIT_RIGHT: int = 4750
-const CAMERA_LIMIT_TOP: int = -100
+const CAMERA_LIMIT_TOP: int = -250
 const CAMERA_LIMIT_BOTTOM: int = 180
 
 @export var caju: CharacterBody2D
@@ -30,12 +30,24 @@ var _dialogo_kiki_iniciado: bool = false
 const DicaTutorialClass = preload("res://src/ui/dica_tutorial.gd")
 var _dica_tutorial: DicaTutorial = null
 
+var _dialogo_mae_iniciado: bool = false
+var _etapa_dica_mae: int = 0 # 0: inativo | 1: chamar mãe | 3: soltar galho
+
+const ItemsHUDClass = preload("res://src/ui/items_hud.gd")
+const MAX_CHAMADOS_MAE: int = 5
+
+var _items_hud: ItemsHUD = null
+var _chamados_mae_usados: int = 0
+var _pode_chamar_mae: bool = false
+var _queda_final_iniciada: bool = false
+
+
 func _ready() -> void:
 	# Localiza o Caju na cena
 	if has_node("Caju"):
 		caju = get_node("Caju")
 		caju.set_camera_limits(CAMERA_LIMIT_LEFT, CAMERA_LIMIT_RIGHT, CAMERA_LIMIT_TOP, CAMERA_LIMIT_BOTTOM)
-		caju.can_push_crates = true # Caju pode empurrar as caixas no telhado
+		caju.can_push_crates = true
 		for filho in $Caju.get_children():
 			if filho is PointLight2D:
 				luz_caju = filho
@@ -58,7 +70,12 @@ func _ready() -> void:
 	if kiki and kiki.has_method("make_inactive"):
 		kiki.make_inactive()
 		
-	# Instancia o popup de tutorial e HUD
+	# Instancia o popup de tutorial e HUD (escondido até o diálogo da mãe)
+	_items_hud = ItemsHUDClass.new()
+	add_child(_items_hud)
+	_items_hud.setup(MAX_CHAMADOS_MAE, 0, null, "Chamados da mãe:", false)
+	_items_hud.hide()
+
 	_setup_tutorial_popup()
 	_setup_player_hud()
 	_dica_tutorial = DicaTutorialClass.new()
@@ -70,15 +87,14 @@ func _ready() -> void:
 		if not bus.player_swapped.is_connected(_on_player_swapped):
 			bus.player_swapped.connect(_on_player_swapped)
 			
-	# Aplica visão inicial correta
 	_atualizar_visao(caju, true)
 	
-	# Dispara o diálogo no início do telhado entre Caju e Kiki
 	await get_tree().create_timer(0.6).timeout
 	iniciar_dialogo_inicial()
 	
 	_setup_detector_kiki()
-	
+
+
 func _setup_detector_kiki() -> void:
 	if not is_instance_valid(kiki):
 		return
@@ -89,12 +105,13 @@ func _setup_detector_kiki() -> void:
 	
 	var shape := CollisionShape2D.new()
 	var rect := RectangleShape2D.new()
-	rect.size = Vector2(28, 28) # Área ao redor da Kiki para detectar o toque do Caju
+	rect.size = Vector2(28, 28)
 	shape.shape = rect
 	
 	detector.add_child(shape)
 	kiki.add_child(detector)
 	detector.body_entered.connect(_on_detector_kiki_body_entered.bind(detector))
+
 
 func _on_detector_kiki_body_entered(body: Node2D, detector: Area2D) -> void:
 	if _dialogo_kiki_iniciado or body != caju:
@@ -102,6 +119,7 @@ func _on_detector_kiki_body_entered(body: Node2D, detector: Area2D) -> void:
 	_dialogo_kiki_iniciado = true
 	detector.set_deferred("monitoring", false)
 	iniciar_dialogo_kiki()
+
 
 func _setup_dialogo() -> void:
 	if not _caixa_dialogo:
@@ -115,6 +133,7 @@ func _setup_dialogo() -> void:
 			camada.layer = 10
 			add_child(camada)
 			camada.add_child(_caixa_dialogo)
+
 
 ## Diálogo automático no início do telhado
 func iniciar_dialogo_inicial() -> void:
@@ -140,12 +159,224 @@ func iniciar_dialogo_inicial() -> void:
 		_manter_camera_ativa(caju)
 		
 		await _caixa_dialogo.dialogo_finalizado
-
+		
 		if is_instance_valid(caju):
 			caju.set_physics_process(true)
 
+
+## Diálogo quando chegam no abismo longo — libera a habilidade da mãe só aqui
+func iniciar_dialogo_mae_kiki() -> void:
+	var jogador_ativo: CharacterBody2D = GameManager.active_player if has_node("/root/GameManager") and GameManager.active_player else current_player
+	if is_instance_valid(jogador_ativo):
+		jogador_ativo.set_physics_process(false)
+		jogador_ativo.velocity = Vector2.ZERO
+		if jogador_ativo.anim:
+			jogador_ativo.anim.play("idle")
+
+	var falas: Array[Dictionary] = [
+		{
+			"personagem": "kiki",
+			"texto": "Esse espaço é longo demais... mesmo planando, eu não consigo atravessar."
+		},
+		{
+			"personagem": "kiki",
+			"texto": "Quando encontro distâncias muito longas assim, eu chamo a minha mãe para ajudar. Ela aparece algumas vezes por noite."
+		}
+	]
+
+	if _caixa_dialogo:
+		_caixa_dialogo.iniciar_dialogo(falas)
+		_manter_camera_ativa(jogador_ativo)
+		await _caixa_dialogo.dialogo_finalizado
+
+	if is_instance_valid(jogador_ativo):
+		jogador_ativo.set_physics_process(true)
+
+	# Libera os chamados e mostra o HUD somente agora
+	_pode_chamar_mae = true
+	if _items_hud:
+		_items_hud.show()
+
+	# 1º aviso: chamar a mãe da Kiki
+	_etapa_dica_mae = 1
+	if _dica_tutorial:
+		_dica_tutorial.mostrar_dica("Com a Kiki selecionada, aperte P para chamar a mãe dela", KEY_NONE)
+
+
+func tentar_consumir_chamado_mae() -> bool:
+	if not _pode_chamar_mae:
+		return false
+
+	if _caixa_dialogo and _caixa_dialogo.visible:
+		return false
+
+	if _chamados_mae_usados >= MAX_CHAMADOS_MAE:
+		if _items_hud:
+			_items_hud.flash_warning()
+		return false
+
+	_chamados_mae_usados += 1
+	if _items_hud:
+		_items_hud.set_items_count(_chamados_mae_usados, MAX_CHAMADOS_MAE)
+
+	# Atualiza a dica para o segundo passo (soltar o galho)
+	if _etapa_dica_mae == 1:
+		_etapa_dica_mae = 3
+		if _dica_tutorial:
+			_dica_tutorial.mostrar_dica("Aperte P para ela soltar o galho", KEY_NONE)
+
+	return true
+
+
+func notificar_galho_solto() -> void:
+	if _etapa_dica_mae == 3:
+		_etapa_dica_mae = 0
+		if _dica_tutorial:
+			_dica_tutorial.esconder_dica()
+
+
+func _on_player_swapped(novo_jogador: Node2D) -> void:
+	_atualizar_visao(novo_jogador, false)
+
+
+func _atualizar_visao(jogador: Node2D, instantaneo: bool) -> void:
+	if not is_instance_valid(jogador):
+		return
+		
+	var eh_caju: bool = ("character_id" in jogador and jogador.character_id == "caju")
+	var cor_alvo: Color = VISAO_CAJU if eh_caju else VISAO_KIKI
+	var energia_alvo: float = ENERGIA_LUZ_CAJU if eh_caju else 0.0
+	
+	if instantaneo:
+		if filtro_escuro:
+			filtro_escuro.color = cor_alvo
+		if luz_caju:
+			luz_caju.energy = energia_alvo
+			luz_caju.enabled = eh_caju
+	else:
+		var tween = create_tween().set_parallel(true)
+		if filtro_escuro:
+			tween.tween_property(filtro_escuro, "color", cor_alvo, 0.3)
+		if luz_caju:
+			if eh_caju:
+				luz_caju.enabled = true
+			tween.tween_property(luz_caju, "energy", energia_alvo, 0.3)
+			if not eh_caju:
+				tween.chain().tween_callback(func(): luz_caju.enabled = false)
+
+
+func _setup_tutorial_popup() -> void:
+	if not has_node("TutorialPopup"):
+		var popup = TutorialPopupClass.new()
+		popup.name = "TutorialPopup"
+		add_child(popup)
+		popup.call_deferred("_hide_tutorial")
+
+
+func _setup_player_hud() -> void:
+	if not has_node("PlayerHUD"):
+		var hud = PlayerHUDClass.new()
+		hud.name = "PlayerHUD"
+		add_child(hud)
+
+
+func _physics_process(_delta: float) -> void:
+	pass
+
+
+func iniciar_queda_final() -> void:
+	_queda_final_iniciada = true
+
+
+func _on_level_finished() -> void:
+	if _completed:
+		return
+	_completed = true
+	print("Parabéns! Fase do Telhado concluída! Transitando para o Jardim (garden_1)...")
+	
+	if has_node("/root/EventBus"):
+		get_node("/root/EventBus").level_completed.emit()
+		
+	await get_tree().create_timer(0.4).timeout
+	get_tree().change_scene_to_file("res://src/levels/jardim/garden_1.tscn")
+
+
+func _on_queda_area_body_entered(body: Node2D) -> void:
+	if _queda_final_iniciada or _completed:
+		return
+	if body and body.is_in_group("player"):
+		print("Queda detectada no abismo do telhado: ", body.name)
+		if has_node("/root/GameManager"):
+			var gm = get_node("/root/GameManager")
+			gm.take_shared_damage(1)
+			if gm.shared_health > 0:
+				if body.has_method("respawn_at_last_safe_position"):
+					body.respawn_at_last_safe_position()
+		else:
+			if body.has_method("take_damage"):
+				body.take_damage(1)
+			if body.has_method("respawn_at_last_safe_position"):
+				body.respawn_at_last_safe_position()
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	if not has_node("/root/GameManager"):
+		if event.is_action_pressed("switch_character") or event.is_action_pressed("ui_focus_next"):
+			switch_character()
+
+
+func switch_character() -> void:
+	if caju and kiki:
+		if current_player == caju:
+			caju.make_inactive()
+			kiki.make_active()
+			current_player = kiki
+		else:
+			kiki.make_inactive()
+			caju.make_active()
+			current_player = caju
+
+
+func _on_escada_body_entered(body: Node2D) -> void:
+	if "na_escada" in body:
+		body.na_escada = true
+
+
+func _on_escada_body_exited(body: Node2D) -> void:
+	if "na_escada" in body:
+		body.na_escada = false
+
+
+func _manter_camera_ativa(personagem: Node2D) -> void:
+	if not is_instance_valid(personagem):
+		return
+	for filho in personagem.get_children():
+		if filho is Camera2D:
+			filho.enabled = true
+			filho.make_current()
+			break
+
+
+func _on_area_mae_kiki_body_entered(body: Node2D) -> void:
+	if _dialogo_mae_iniciado or not body.is_in_group("player"):
+		return
+	_dialogo_mae_iniciado = true
+	if has_node("AreaMaeKiki"):
+		$AreaMaeKiki.set_deferred("monitoring", false)
+	iniciar_dialogo_mae_kiki()
+
+
+func _on_detector_mae_kiki_body_shape_entered(body_rid: RID, body: Node2D, body_shape_index: int, local_shape_index: int) -> void:
+	if _dialogo_mae_iniciado:
+		return
+	if body != caju and body != kiki and not body.is_in_group("player"):
+		return
+
+	_dialogo_mae_iniciado = true
+	iniciar_dialogo_mae_kiki()
+
+
 func iniciar_dialogo_kiki() -> void:
-	# Pausa o movimento do Caju durante a cena
 	if is_instance_valid(caju):
 		caju.set_physics_process(false)
 		caju.velocity = Vector2.ZERO
@@ -168,11 +399,9 @@ func iniciar_dialogo_kiki() -> void:
 		_manter_camera_ativa(caju)
 		await _caixa_dialogo.dialogo_finalizado
 
-# Esconde a caixa de diálogo enquanto ela anda
 	if _caixa_dialogo:
 		_caixa_dialogo.hide()
 
-	# Move o X da Kiki devagar para ela sair de trás da árvore
 	if kiki.anim:
 		kiki.anim.flip_h = false
 		kiki.anim.play("walk")
@@ -240,7 +469,6 @@ func iniciar_dialogo_kiki() -> void:
 		_manter_camera_ativa(caju)
 		await _caixa_dialogo.dialogo_finalizado
 
-	# Devolve o controle ao Caju e habilita a troca entre os dois no GameManager
 	if is_instance_valid(caju):
 		caju.set_physics_process(true)
 
@@ -252,112 +480,3 @@ func iniciar_dialogo_kiki() -> void:
 			
 	if _dica_tutorial:
 		_dica_tutorial.mostrar_dica("Aperte TAB para trocar de personagem")
-
-func _on_player_swapped(novo_jogador: Node2D) -> void:
-	_atualizar_visao(novo_jogador, false)
-
-func _atualizar_visao(jogador: Node2D, instantaneo: bool) -> void:
-	if not is_instance_valid(jogador):
-		return
-		
-	var eh_caju: bool = ("character_id" in jogador and jogador.character_id == "caju")
-	var cor_alvo: Color = VISAO_CAJU if eh_caju else VISAO_KIKI
-	var energia_alvo: float = ENERGIA_LUZ_CAJU if eh_caju else 0.0
-	
-	if instantaneo:
-		if filtro_escuro:
-			filtro_escuro.color = cor_alvo
-		if luz_caju:
-			luz_caju.energy = energia_alvo
-			luz_caju.enabled = eh_caju
-	else:
-		var tween = create_tween().set_parallel(true)
-		if filtro_escuro:
-			tween.tween_property(filtro_escuro, "color", cor_alvo, 0.3)
-		if luz_caju:
-			if eh_caju:
-				luz_caju.enabled = true
-			tween.tween_property(luz_caju, "energy", energia_alvo, 0.3)
-			if not eh_caju:
-				tween.chain().tween_callback(func(): luz_caju.enabled = false)
-
-func _setup_tutorial_popup() -> void:
-	if not has_node("TutorialPopup"):
-		var popup = TutorialPopupClass.new()
-		popup.name = "TutorialPopup"
-		add_child(popup)
-		popup.call_deferred("_hide_tutorial")
-
-func _setup_player_hud() -> void:
-	if not has_node("PlayerHUD"):
-		var hud = PlayerHUDClass.new()
-		hud.name = "PlayerHUD"
-		add_child(hud)
-
-func _physics_process(_delta: float) -> void:
-	if _completed:
-		return
-	if (caju and caju.position.x >= EXIT_X_THRESHOLD) or (kiki and kiki.position.x >= EXIT_X_THRESHOLD):
-		_on_level_finished()
-
-func _on_level_finished() -> void:
-	if _completed:
-		return
-	_completed = true
-	print("Parabéns! Fase do Telhado concluída! Transitando para o Jardim (garden_1)...")
-	
-	if has_node("/root/EventBus"):
-		get_node("/root/EventBus").level_completed.emit()
-		
-	await get_tree().create_timer(0.4).timeout
-	get_tree().change_scene_to_file("res://src/levels/jardim/garden_1.tscn")
-
-func _on_queda_area_body_entered(body: Node2D) -> void:
-	if body and body.is_in_group("player"):
-		print("Queda detectada no abismo do telhado: ", body.name)
-		if has_node("/root/GameManager"):
-			var gm = get_node("/root/GameManager")
-			gm.take_shared_damage(1)
-			if gm.shared_health > 0:
-				if body.has_method("respawn_at_last_safe_position"):
-					body.respawn_at_last_safe_position()
-		else:
-			if body.has_method("take_damage"):
-				body.take_damage(1)
-			if body.has_method("respawn_at_last_safe_position"):
-				body.respawn_at_last_safe_position()
-
-func _unhandled_input(event: InputEvent) -> void:
-	# Fallback local se GameManager não estiver presente
-	if not has_node("/root/GameManager"):
-		if event.is_action_pressed("switch_character") or event.is_action_pressed("ui_focus_next"):
-			switch_character()
-
-func switch_character() -> void:
-	if caju and kiki:
-		if current_player == caju:
-			caju.make_inactive()
-			kiki.make_active()
-			current_player = kiki
-		else:
-			kiki.make_inactive()
-			caju.make_active()
-			current_player = caju
-
-
-func _on_escada_body_entered(body: Node2D) -> void:
-	if "na_escada" in body:
-		body.na_escada = true
-
-func _on_escada_body_exited(body: Node2D) -> void:
-	if "na_escada" in body:
-		body.na_escada = false
-		
-func _manter_camera_ativa(personagem: Node2D) -> void:
-	if not is_instance_valid(personagem):
-		return
-	for filho in personagem.get_children():
-		if filho is Camera2D:
-			filho.enabled = true
-			filho.make_current()
-			break

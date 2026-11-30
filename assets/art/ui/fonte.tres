@@ -1,0 +1,7 @@
+[gd_resource type="Theme" format=3 uid="uid://ch4d5mwn3xgpe"]
+
+[ext_resource type="FontFile" uid="uid://c5sh6ueiac037" path="res://assets/art/ui/PressStart2P-Regular.ttf" id="1_87wx4"]
+
+[resource]
+default_font = ExtResource("1_87wx4")
+default_font_size = 8
