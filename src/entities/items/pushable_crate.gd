@@ -48,6 +48,7 @@ func interact(player: CharacterBody2D) -> void:
 	fall_to_target()
 
 func fall_to_target() -> void:
+	if not target_box: quebrar_no_lugar(); return
 	if _is_fallen:
 		return
 		
@@ -126,3 +127,53 @@ func _on_fall_completed() -> void:
 	crate_fallen.emit()
 	visible = false
 	queue_free()
+	
+func _physics_process(_delta: float) -> void:
+	if _is_fallen or not has_node("/root/GameManager"):
+		return
+		
+	var active = get_node("/root/GameManager").active_player
+	var permitido: bool = allowed_character_id.is_empty() or (is_instance_valid(active) and active.get("character_id") == allowed_character_id)
+	
+	# Esconde a exclamação '!' quando o personagem ativo não for o permitido (ex.: Caju)
+	set_collision_layer_value(10, permitido)
+	if permitido:
+		if not is_in_group("interactable"):
+			add_to_group("interactable")
+	elif is_in_group("interactable"):
+		remove_from_group("interactable")
+	
+	# Faz a Kiki quebrar a caixa só de encostar (mesmo com can_push_crates = false)
+	if permitido and not target_box and is_instance_valid(active):
+		for i in range(active.get_slide_collision_count()):
+			if active.get_slide_collision(i).get_collider() == self:
+				quebrar_no_lugar()
+				return
+
+func push(_dir: Vector2, _speed: float, _delta: float, _pusher: Node2D = null) -> bool:
+	if not allowed_character_id.is_empty():
+		if not _pusher or _pusher.get("character_id") != allowed_character_id:
+			return false
+	quebrar_no_lugar()
+	return false
+
+func quebrar_no_lugar() -> void:
+	if _is_fallen:
+		return
+	_is_fallen = true
+
+	if not som_tocado and has_node("/root/GameManager"):
+		som_tocado = true
+		var audio = AudioStreamPlayer.new()
+		audio.stream = preload("res://assets/sounds/som_caixa.mp3")
+		audio.bus = &"SFX"
+		get_node("/root/GameManager").add_child(audio)
+		audio.play()
+		audio.finished.connect(audio.queue_free)
+
+	var col: CollisionShape2D = get_node_or_null("CollisionShape2D")
+	if col:
+		col.set_deferred("disabled", true)
+
+	break_on_land = true
+	_on_fall_completed()
