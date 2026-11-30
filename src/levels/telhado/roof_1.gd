@@ -25,6 +25,7 @@ const CAMERA_LIMIT_BOTTOM: int = 180
 var current_player: CharacterBody2D
 var _completed: bool = false
 var _caixa_dialogo: CaixaDialogo = null
+var _dialogo_kiki_iniciado: bool = false
 
 func _ready() -> void:
 	# Localiza o Caju na cena
@@ -68,42 +69,181 @@ func _ready() -> void:
 	_atualizar_visao(caju, true)
 	
 	# Dispara o diálogo no início do telhado entre Caju e Kiki
-	call_deferred("iniciar_dialogo_inicial")
+	await get_tree().create_timer(0.6).timeout
+	iniciar_dialogo_inicial()
+	
+	_setup_detector_kiki()
+	
+func _setup_detector_kiki() -> void:
+	if not is_instance_valid(kiki):
+		return
+	var detector := Area2D.new()
+	detector.name = "DetectorCaju"
+	detector.collision_layer = 0
+	detector.collision_mask = 255
+	
+	var shape := CollisionShape2D.new()
+	var rect := RectangleShape2D.new()
+	rect.size = Vector2(28, 28) # Área ao redor da Kiki para detectar o toque do Caju
+	shape.shape = rect
+	
+	detector.add_child(shape)
+	kiki.add_child(detector)
+	detector.body_entered.connect(_on_detector_kiki_body_entered.bind(detector))
+
+func _on_detector_kiki_body_entered(body: Node2D, detector: Area2D) -> void:
+	if _dialogo_kiki_iniciado or body != caju:
+		return
+	_dialogo_kiki_iniciado = true
+	detector.set_deferred("monitoring", false)
+	iniciar_dialogo_kiki()
 
 func _setup_dialogo() -> void:
-	if not has_node("CaixaDialogo"):
+	if not _caixa_dialogo:
 		_caixa_dialogo = CaixaDialogoClass.instantiate()
 		_caixa_dialogo.name = "CaixaDialogo"
-		add_child(_caixa_dialogo)
-	else:
-		_caixa_dialogo = get_node("CaixaDialogo")
+		if _caixa_dialogo is CanvasLayer:
+			add_child(_caixa_dialogo)
+		else:
+			var camada := CanvasLayer.new()
+			camada.name = "CamadaDialogo"
+			camada.layer = 10
+			add_child(camada)
+			camada.add_child(_caixa_dialogo)
 
-## Diálogo automático no início do telhado entre Caju e Kiki
+## Diálogo automático no início do telhado
 func iniciar_dialogo_inicial() -> void:
 	var falas: Array[Dictionary] = [
-	{
-		"personagem": "caju",
-		"texto": "Os prédios daqui são bem mais altos do que pareciam. Dizem que gatos caem de pé, mas eu que não quero testar."
-	},
-	{
-		"personagem": "kiki",
-		"texto": "Eu faço isso sempre, consigo planar nos trechos menores, e, nos maiores, chamo minha mãe para ajudar."
-	},
-	{
-		"personagem": "caju",
-		"texto": "Então eu sigo pelos andaimes e ajudo empurrando as caixas."
-	}
-]
-	
+		{
+			"personagem": "caju",
+			"texto": "Os prédios daqui são bem mais altos do que pareciam pela TV. Dizem que gatos caem de pé, mas eu que não quero testar."
+		},
+		{
+			"personagem": "caju",
+			"texto": "Espero encontrar um lugar bom para morar pela vizinhança."
+		}
+	]
+
+	if _caixa_dialogo:
+		if is_instance_valid(caju):
+			caju.set_physics_process(false)
+			caju.velocity = Vector2.ZERO
+			if caju.anim:
+				caju.anim.play("idle")
+
+		_caixa_dialogo.iniciar_dialogo(falas)
+		_manter_camera_ativa(caju)
+		
+		await _caixa_dialogo.dialogo_finalizado
+
+		if is_instance_valid(caju):
+			caju.set_physics_process(true)
+
+func iniciar_dialogo_kiki() -> void:
+	# Pausa o movimento do Caju durante a cena
+	if is_instance_valid(caju):
+		caju.set_physics_process(false)
+		caju.velocity = Vector2.ZERO
+		if caju.anim:
+			caju.anim.play("idle")
+
+	var falas: Array[Dictionary] = [
+		{
+			"personagem": "kiki",
+			"texto": "Ei! Não está me vendo aqui?? Tome mais cuidado."
+		},
+		{
+			"personagem": "caju",
+			"texto": "Quem tá aí? Eu não consigo ver. Apareça!"
+		}
+	]
+
 	if _caixa_dialogo:
 		_caixa_dialogo.iniciar_dialogo(falas)
-		_caixa_dialogo.dialogo_finalizado.connect(func():
-			if has_node("/root/GameManager"):
-				if is_instance_valid(caju) and not GameManager.players.has(caju):
-					GameManager.register_player(caju)
-				if is_instance_valid(kiki) and not GameManager.players.has(kiki):
-					GameManager.register_player(kiki)
-		, CONNECT_ONE_SHOT)
+		_manter_camera_ativa(caju)
+		await _caixa_dialogo.dialogo_finalizado
+
+# Esconde a caixa de diálogo enquanto ela anda
+	if _caixa_dialogo:
+		_caixa_dialogo.hide()
+
+	# Move o X da Kiki devagar para ela sair de trás da árvore
+	if kiki.anim:
+		kiki.anim.flip_h = false
+		kiki.anim.play("walk")
+
+	var tween := create_tween()
+	tween.tween_property(kiki, "position:x", kiki.position.x + 55.0, 1.8)
+	await tween.finished
+	if kiki.anim:
+		kiki.anim.play("idle")
+		kiki.anim.flip_h = (caju.global_position.x < kiki.global_position.x)
+	await get_tree().create_timer(0.6).timeout
+
+	if kiki.anim:
+		kiki.anim.play("idle")
+
+	var falas_2: Array[Dictionary] = [
+		{
+			"personagem": "kiki",
+			"texto": "Faz silêncio. Deu pra te ouvir de longe e você quase pisou em mim. "
+		},
+		{
+			"personagem": "caju",
+			"texto": "Foi mal... eu não enxergo direito aqui, está muito escuro e eu não te vi na sombra."
+		},
+		{
+			"personagem": "kiki",
+			"texto": "Você não é daqui, né? Se perdeu? Tá usando até mochila."
+		},
+		{
+			"personagem": "caju",
+			"texto": "Na verdade, não..."
+		},
+		{
+			"personagem": "caju",
+			"texto": "É que eu passei a vida inteira sozinho num apartamento, eles passavam lá só para pôr ração."
+		},
+		{
+			"personagem": "caju",
+			"texto": "Hoje deixaram a janela aberta e eu consegui fugir. Aliás, eu sou o Caju."
+		},
+		{
+			"personagem": "kiki",
+			"texto": "Eu sou a Kiki. Moro em uma árvore aqui perto, mas todas as noites saio para passear pelos telhados."
+		},
+		{
+			"personagem": "caju",
+			"texto": "Parece ótimo... eu não faço a menor ideia do que fazer. Nem sei pra que lado ir."
+		},
+		{
+			"personagem": "kiki",
+			"texto": "Dá pra ver. Se continuar andando assim, não dura cinco minutos por aqui."
+		},
+		{
+			"personagem": "kiki",
+			"texto": "Vem, eu te ajudo. Consigo enxergar melhor que você, então eu fico de olho no caminho e vou te guiando."
+		},
+		{
+			"personagem": "caju",
+			"texto": "Sério? Valeu, Kiki! Pode ir na frente."
+		}
+	]
+
+	if _caixa_dialogo:
+		_caixa_dialogo.iniciar_dialogo(falas_2)
+		_manter_camera_ativa(caju)
+		await _caixa_dialogo.dialogo_finalizado
+
+	# Devolve o controle ao Caju e habilita a troca entre os dois no GameManager
+	if is_instance_valid(caju):
+		caju.set_physics_process(true)
+
+	if has_node("/root/GameManager"):
+		if is_instance_valid(caju) and not GameManager.players.has(caju):
+			GameManager.register_player(caju)
+		if is_instance_valid(kiki) and not GameManager.players.has(kiki):
+			GameManager.register_player(kiki)
 
 func _on_player_swapped(novo_jogador: Node2D) -> void:
 	_atualizar_visao(novo_jogador, false)
@@ -204,3 +344,12 @@ func _on_escada_body_entered(body: Node2D) -> void:
 func _on_escada_body_exited(body: Node2D) -> void:
 	if "na_escada" in body:
 		body.na_escada = false
+		
+func _manter_camera_ativa(personagem: Node2D) -> void:
+	if not is_instance_valid(personagem):
+		return
+	for filho in personagem.get_children():
+		if filho is Camera2D:
+			filho.enabled = true
+			filho.make_current()
+			break

@@ -84,6 +84,12 @@ size = Vector2(3.1140137, 118.0735)
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_7eq50"]
 size = Vector2(118.79676, 5.999527)
 
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_eskde"]
+size = Vector2(31, 31)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_uxkan"]
+size = Vector2(32, 27)
+
 [sub_resource type="Gradient" id="Gradient_x6kwn"]
 colors = PackedColorArray(1, 1, 1, 1, 0, 0, 0, 1)
 
@@ -94,9 +100,6 @@ height = 256
 fill = 1
 fill_from = Vector2(0.5, 0.5)
 fill_to = Vector2(0.5, 0)
-
-[sub_resource type="RectangleShape2D" id="RectangleShape2D_eskde"]
-size = Vector2(31, 31)
 
 [node name="roof_1" type="Node2D" unique_id=243963542]
 script = ExtResource("1_m0388")
@@ -410,6 +413,50 @@ shape = SubResource("RectangleShape2D_7eq50")
 position = Vector2(-131.26288, 0.3881111)
 rotation = -1.5707964
 
+[node name="CaixaMoeda" type="StaticBody2D" parent="." unique_id=1854699111 node_paths=PackedStringArray("reveal_item")]
+position = Vector2(1259, 123)
+script = ExtResource("17_g20j1")
+reveal_item = NodePath("../Coin")
+allowed_character_id = "kiki"
+
+[node name="Sprite2D" type="Sprite2D" parent="CaixaMoeda" unique_id=1006415707]
+position = Vector2(0, -1)
+texture = ExtResource("18_51743")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="CaixaMoeda" unique_id=529948555]
+position = Vector2(0, -1)
+shape = SubResource("RectangleShape2D_eskde")
+
+[node name="SomCair" type="AudioStreamPlayer" parent="CaixaMoeda" unique_id=112184028]
+stream = ExtResource("19_eskde")
+volume_db = -5.0
+
+[node name="Coin" parent="." unique_id=1702400801 instance=ExtResource("20_51743")]
+position = Vector2(1259, 122)
+
+[node name="detector_caju" type="Area2D" parent="." unique_id=1054717736]
+position = Vector2(866, 113)
+collision_mask = 7
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="detector_caju" unique_id=11540206]
+position = Vector2(0, -0.5)
+shape = SubResource("RectangleShape2D_uxkan")
+
+[node name="CaixaPos1" type="StaticBody2D" parent="detector_caju" unique_id=457906890]
+position = Vector2(909, 64)
+script = ExtResource("17_g20j1")
+
+[node name="Sprite2D" type="Sprite2D" parent="detector_caju/CaixaPos1" unique_id=979232173]
+texture = ExtResource("18_51743")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="detector_caju/CaixaPos1" unique_id=319073872]
+position = Vector2(-0.5, -0.5)
+shape = SubResource("RectangleShape2D_eskde")
+
+[node name="SomCair" type="AudioStreamPlayer" parent="detector_caju/CaixaPos1" unique_id=2590628]
+stream = ExtResource("19_eskde")
+volume_db = -5.0
+
 [node name="Caju" parent="." unique_id=189020559 instance=ExtResource("5_x6kwn")]
 position = Vector2(78, 36)
 
@@ -431,27 +478,6 @@ volume_db = -10.0
 autoplay = true
 
 [node name="PlayerHUD" parent="." unique_id=279387564 instance=ExtResource("7_ty5dn")]
-
-[node name="Coin" parent="." unique_id=1702400801 instance=ExtResource("20_51743")]
-position = Vector2(1259, 122)
-
-[node name="CaixaMoeda" type="StaticBody2D" parent="." unique_id=1854699111 node_paths=PackedStringArray("reveal_item")]
-position = Vector2(1259, 123)
-script = ExtResource("17_g20j1")
-reveal_item = NodePath("../Coin")
-allowed_character_id = "kiki"
-
-[node name="Sprite2D" type="Sprite2D" parent="CaixaMoeda" unique_id=1006415707]
-position = Vector2(0, -1)
-texture = ExtResource("18_51743")
-
-[node name="CollisionShape2D" type="CollisionShape2D" parent="CaixaMoeda" unique_id=529948555]
-position = Vector2(0, -1)
-shape = SubResource("RectangleShape2D_eskde")
-
-[node name="SomCair" type="AudioStreamPlayer" parent="CaixaMoeda" unique_id=112184028]
-stream = ExtResource("19_eskde")
-volume_db = -5.0
 
 [connection signal="body_entered" from="limite_baixo" to="." method="_on_queda_area_body_entered"]
 [connection signal="body_entered" from="andaime" to="." method="_on_escada_body_entered"]

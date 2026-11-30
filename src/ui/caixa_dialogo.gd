@@ -93,7 +93,7 @@ func _exibir_fala_atual() -> void:
 	indicador_proximo.hide()
 	
 	var tween = create_tween()
-	var duracao: float = max(0.35, float(texto.length()) * 0.022)
+	var duracao: float = max(0.35, float(texto.length()) * 0.035)
 	tween.tween_property(texto_label, "visible_characters", texto.length(), duracao)
 	tween.finished.connect(func():
 		animando_texto = false
