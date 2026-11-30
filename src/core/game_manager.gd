@@ -12,6 +12,7 @@ var cena_para_reiniciar: String = ""
 var active_player: CharacterBody2D = null
 var players: Array[CharacterBody2D] = []
 var collected_bottles: int = 0
+var coins: int = 0
 var score: int = 0
 var level_total_items: int = 0
 var level_collected_items: int = 0
@@ -55,6 +56,7 @@ func save_game(scene_path: String = "") -> void:
 	cfg.set_value("game", "shared_health", shared_health)
 	cfg.set_value("game", "score", score)
 	cfg.set_value("game", "collected_bottles", collected_bottles)
+	cfg.set_value("game", "coins", coins)
 	cfg.save(SAVE_PATH)
 
 ## Carrega o save e continua o jogo a partir da última fase salva
@@ -69,6 +71,9 @@ func load_and_continue_game() -> void:
 		shared_health = cfg.get_value("game", "shared_health", shared_max_health)
 		score = cfg.get_value("game", "score", 0)
 		collected_bottles = cfg.get_value("game", "collected_bottles", 0)
+		coins = cfg.get_value("game", "coins", 0)
+		if has_node("/root/EventBus"):
+			EventBus.coins_updated.emit(coins)
 		get_tree().change_scene_to_file(lvl)
 	else:
 		start_new_game()
@@ -78,6 +83,9 @@ func start_new_game() -> void:
 	reset_shared_health()
 	score = 0
 	collected_bottles = 0
+	coins = 0
+	if has_node("/root/EventBus"):
+		EventBus.coins_updated.emit(coins)
 	save_game("res://src/levels/home/home_1.tscn")
 	get_tree().change_scene_to_file("res://src/levels/home/home_1.tscn")
 
@@ -162,7 +170,18 @@ func collect_bottle(collector: CharacterBody2D) -> void:
 		EventBus.item_collected.emit("bottle", collector)
 		EventBus.level_items_updated.emit(level_collected_items, level_total_items)
 
+func collect_coin(_collector: CharacterBody2D = null) -> void:
+	coins += 1
+	score += 5
+	_play_pickup_sfx()
+	save_game()
+	if has_node("/root/EventBus"):
+		EventBus.coins_updated.emit(coins)
+
 func _on_item_collected(_item_type: Variant = null, _collector: Variant = null) -> void:
+	_play_pickup_sfx()
+
+func _play_pickup_sfx() -> void:
 	var audio = AudioStreamPlayer.new()
 	audio.stream = SOM_ITEM
 	audio.volume_db = -3.5

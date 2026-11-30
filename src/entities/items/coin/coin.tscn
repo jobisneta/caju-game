@@ -1,0 +1,20 @@
+[gd_scene format=3 uid="uid://bdg6utrqdowv8"]
+
+[ext_resource type="Script" uid="uid://ss355ge8ixnk" path="res://src/entities/items/coin/coin.gd" id="1_coingd"]
+[ext_resource type="Texture2D" uid="uid://x32d7wwgfqs1" path="res://assets/art/world/objects/moeda.png" id="2_cointx"]
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_coin"]
+radius = 8.0
+
+[node name="Coin" type="Area2D" unique_id=1702400801]
+collision_layer = 8
+collision_mask = 2
+script = ExtResource("1_coingd")
+
+[node name="Sprite2D" type="Sprite2D" parent="." unique_id=445003914]
+scale = Vector2(0.5, 0.5)
+texture = ExtResource("2_cointx")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=1098184061]
+scale = Vector2(0.5, 0.5)
+shape = SubResource("CircleShape2D_coin")

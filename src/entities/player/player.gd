@@ -266,8 +266,8 @@ func get_nearby_interactable() -> Node2D:
 	query.transform = global_transform
 	query.collide_with_areas = true
 	query.collide_with_bodies = true
-	# Layer 10 (interactables, bit 10 = 512) + Layer 1 (world = 1)
-	query.collision_mask = 512 | 1
+	# Layer 10 (interactables, bit 10 = 512) + Layer 1 (world = 1) + Layer 4 (collectibles = 8)
+	query.collision_mask = 512 | 1 | 8
 	
 	var results = space_state.intersect_shape(query, 16)
 	for hit in results:
@@ -489,7 +489,7 @@ func _handle_push_crates(delta: float) -> void:
 			var normal = collision.get_normal()
 			# Colisão horizontal na direção oposta à normal (ou seja, jogador indo contra a caixa)
 			if abs(normal.x) > 0.6 and sign(-normal.x) == sign(input_dir):
-				var pushed = collider.push(Vector2(input_dir, 0.0), push_speed, delta)
+				var pushed = collider.push(Vector2(input_dir, 0.0), push_speed, delta, self)
 				if pushed:
 					velocity.x = input_dir * push_speed
 					

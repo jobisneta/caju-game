@@ -3,16 +3,16 @@ extends Area2D
 
 ## Collectible Bottle for Caju Game.
 ## Compatible with any character in the 'player' group.
+## Requires overlapping the item and pressing the interact button (P / E).
 ## Notifies GameManager and EventBus on collection.
 
-const PlayerClass = preload("res://src/entities/player/player.gd")
-
 func _ready() -> void:
+	add_to_group("interactable")
 	# Layer 4 (collectibles = 8), checking Layer 2 (player = 2)
 	collision_layer = 8
 	collision_mask = 2
-	if not body_entered.is_connected(_on_body_entered):
-		body_entered.connect(_on_body_entered)
+	if body_entered.is_connected(_on_body_entered):
+		body_entered.disconnect(_on_body_entered)
 	if not visible:
 		set_deferred("monitoring", false)
 		var col: CollisionShape2D = get_node_or_null("CollisionShape2D")
@@ -31,10 +31,19 @@ func reveal() -> void:
 		if tween:
 			tween.tween_property(self, "scale", Vector2.ONE, 0.16).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 
-func _on_body_entered(body: Node2D) -> void:
-	if not visible:
+func can_interact(player: CharacterBody2D) -> bool:
+	if not visible or not monitoring or not is_instance_valid(player):
+		return false
+	return overlaps_body(player)
+
+func interact(player: CharacterBody2D) -> void:
+	if not can_interact(player):
 		return
-	if body.is_in_group("player") or body is PlayerClass or body.name.begins_with("Caju"):
-		if has_node("/root/GameManager"):
-			get_node("/root/GameManager").collect_bottle(body as CharacterBody2D)
-		queue_free()
+	if has_node("/root/GameManager"):
+		get_node("/root/GameManager").collect_bottle(player)
+	queue_free()
+
+func _on_body_entered(_body: Node2D) -> void:
+	# Mantido vazio para compatibilidade com conexões existentes na cena;
+	# a coleta agora ocorre exclusivamente via botão de interação (P / E).
+	pass

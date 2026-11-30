@@ -1,0 +1,18 @@
+[gd_scene format=3 uid="uid://bvwobbwe3r7u7"]
+
+[ext_resource type="Texture2D" uid="uid://ba4nol6w8a66c" path="res://assets/art/world/jardim/terra_solta.png" id="1_mgq3j"]
+[ext_resource type="Script" uid="uid://da5fvcabtqr6y" path="res://src/entities/items/terra_solta.gd" id="1_tsgd"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_v75r4"]
+size = Vector2(16, 2)
+
+[node name="TerraSolta" type="StaticBody2D" unique_id=121309272]
+collision_layer = 513
+script = ExtResource("1_tsgd")
+
+[node name="Sprite2D" type="Sprite2D" parent="." unique_id=2025694848]
+texture = ExtResource("1_mgq3j")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=396619568]
+shape = SubResource("RectangleShape2D_v75r4")
+disabled = true

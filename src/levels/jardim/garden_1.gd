@@ -11,7 +11,7 @@ const PlayerHUDClass = preload("res://src/ui/player_hud.gd")
 const CaixaDialogoClass = preload("res://src/ui/caixa_dialogo.tscn")
 const PushableBoxScene: PackedScene = preload("res://src/entities/items/box/pushable_box.tscn")
 
-const EXIT_X_THRESHOLD: float = 1470.0
+const EXIT_X_THRESHOLD: float = 2700.0
 
 @export var caju: CharacterBody2D
 @export var tody: CharacterBody2D
@@ -26,13 +26,13 @@ func _ready() -> void:
 	# Localiza o personagem na cena
 	if has_node("Caju"):
 		caju = get_node("Caju")
-		caju.set_camera_limits(0, 1470, 0, 180)
+		caju.set_camera_limits(0, 2700, 0, 180)
 	else:
 		push_error("LevelJardim: Caju não foi encontrado!")
 	
 	if has_node("Tody"):
 		tody = get_node("Tody")
-		tody.set_camera_limits(0, 1470, 0, 180)
+		tody.set_camera_limits(0, 2700, 0, 180)
 	else:
 		push_error("LevelJardim: Tody não foi encontrado!")
 
