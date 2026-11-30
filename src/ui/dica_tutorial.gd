@@ -1,0 +1,91 @@
+class_name DicaTutorial
+extends CanvasLayer
+
+const FONT_PIXEL = preload("res://assets/art/ui/PixelifySans-VariableFont_wght.ttf")
+const TEX_CAIXA = preload("res://assets/art/ui/caixa_dialogo.png")
+const COR_TEXTO = Color(0.20, 0.18, 0.16)
+
+var _panel: PanelContainer
+var _label: Label
+var _tween: Tween
+var _ativa: bool = false
+
+func _ready() -> void:
+	layer = 90
+	_construir_ui()
+	hide()
+
+func _construir_ui() -> void:
+	_panel = PanelContainer.new()
+	_panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
+
+	var style := StyleBoxTexture.new()
+	style.texture = TEX_CAIXA
+	style.texture_margin_left = 6
+	style.texture_margin_top = 6
+	style.texture_margin_right = 6
+	style.texture_margin_bottom = 6
+	style.content_margin_left = 8
+	style.content_margin_right = 8
+	style.content_margin_top = 4
+	style.content_margin_bottom = 4
+	_panel.add_theme_stylebox_override("panel", style)
+
+	_label = Label.new()
+	_label.add_theme_font_override("font", FONT_PIXEL)
+	_label.add_theme_font_size_override("font_size", 8)
+	_label.add_theme_color_override("font_color", COR_TEXTO)
+	_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_panel.add_child(_label)
+
+	add_child(_panel)
+
+func mostrar_dica(texto: String) -> void:
+	if _tween and _tween.is_valid():
+		_tween.kill()
+
+	_label.text = texto
+	_panel.scale = Vector2.ONE
+	_panel.modulate = Color(1, 1, 1, 0)
+	show()
+	_ativa = true
+
+	# Aguarda 1 frame para o PanelContainer calcular o tamanho exato do texto
+	await get_tree().process_frame
+	if not _ativa:
+		return
+
+	var tela: Vector2 = get_viewport().get_visible_rect().size
+	var pos_inicial := Vector2((tela.x - _panel.size.x) * 0.5, 18.0)
+	var escala_final: float = 0.78
+	var pos_topo_centro := Vector2((tela.x - (_panel.size.x * escala_final)) * 0.5, 6.0)
+
+	_panel.position = pos_inicial
+
+	_tween = create_tween()
+	# 1. Aparece em destaque
+	_tween.tween_property(_panel, "modulate:a", 1.0, 0.25)
+	# 2. Fica visível por 5 segundos
+	_tween.tween_interval(5.0)
+	# 3. Encolhe e sobe para o centro superior
+	_tween.set_parallel(true)
+	_tween.tween_property(_panel, "position", pos_topo_centro, 0.45).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	_tween.tween_property(_panel, "scale", Vector2(escala_final, escala_final), 0.45).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	_tween.tween_property(_panel, "modulate:a", 0.85, 0.45)
+
+func esconder_dica() -> void:
+	if not _ativa:
+		return
+	_ativa = false
+	if _tween and _tween.is_valid():
+		_tween.kill()
+
+	_tween = create_tween()
+	_tween.tween_property(_panel, "modulate:a", 0.0, 0.25)
+	_tween.tween_callback(hide)
+
+func _unhandled_input(event: InputEvent) -> void:
+	if not _ativa:
+		return
+	if event.is_action_pressed("switch_character") or event.is_action_pressed("ui_focus_next") or (event is InputEventKey and event.pressed and event.keycode == KEY_TAB):
+		esconder_dica()

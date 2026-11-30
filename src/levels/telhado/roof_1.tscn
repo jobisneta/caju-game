@@ -413,6 +413,9 @@ shape = SubResource("RectangleShape2D_7eq50")
 position = Vector2(-131.26288, 0.3881111)
 rotation = -1.5707964
 
+[node name="Coin" parent="." unique_id=1702400801 instance=ExtResource("20_51743")]
+position = Vector2(1259, 122)
+
 [node name="CaixaMoeda" type="StaticBody2D" parent="." unique_id=1854699111 node_paths=PackedStringArray("reveal_item")]
 position = Vector2(1259, 123)
 script = ExtResource("17_g20j1")
@@ -430,9 +433,6 @@ shape = SubResource("RectangleShape2D_eskde")
 [node name="SomCair" type="AudioStreamPlayer" parent="CaixaMoeda" unique_id=112184028]
 stream = ExtResource("19_eskde")
 volume_db = -5.0
-
-[node name="Coin" parent="." unique_id=1702400801 instance=ExtResource("20_51743")]
-position = Vector2(1259, 122)
 
 [node name="detector_caju" type="Area2D" parent="." unique_id=1054717736]
 position = Vector2(866, 113)

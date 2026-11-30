@@ -32,6 +32,7 @@ var falas: Array[Dictionary] = []
 var indice_atual: int = 0
 var animando_texto: bool = false
 var texto_completo_atual: String = ""
+var _tween_texto: Tween
 
 @onready var root_control: Control = $Control
 @onready var container_dialogo: Control = $Control/ContainerDialogo
@@ -67,6 +68,8 @@ func iniciar_dialogo(lista_falas: Array[Dictionary]) -> void:
 	_exibir_fala_atual()
 
 func _exibir_fala_atual() -> void:
+	if _tween_texto and _tween_texto.is_valid():
+		_tween_texto.kill()
 	if indice_atual >= falas.size():
 		finalizar_dialogo()
 		return
@@ -92,10 +95,10 @@ func _exibir_fala_atual() -> void:
 	animando_texto = true
 	indicador_proximo.hide()
 	
-	var tween = create_tween()
-	var duracao: float = max(0.35, float(texto.length()) * 0.035)
-	tween.tween_property(texto_label, "visible_characters", texto.length(), duracao)
-	tween.finished.connect(func():
+	_tween_texto = create_tween()
+	var duracao: float = max(0.35, float(texto.length()) * 0.05)
+	_tween_texto.tween_property(texto_label, "visible_characters", texto.length(), duracao)
+	_tween_texto.finished.connect(func():
 		animando_texto = false
 		indicador_proximo.show()
 	)
@@ -103,7 +106,8 @@ func _exibir_fala_atual() -> void:
 func avancar() -> void:
 	_tocar_click()
 	if animando_texto:
-		# Pula a animação e mostra tudo imediatamente
+		if _tween_texto and _tween_texto.is_valid():
+			_tween_texto.kill()
 		animando_texto = false
 		texto_label.visible_characters = -1
 		indicador_proximo.show()
@@ -114,6 +118,7 @@ func avancar() -> void:
 
 func finalizar_dialogo() -> void:
 	hide_dialogo()
+	await get_tree().process_frame
 	if has_node("/root/GameManager"):
 		var gm = get_node("/root/GameManager")
 		if gm.active_player and gm.active_player.has_method("make_active"):
@@ -128,15 +133,14 @@ func hide_dialogo() -> void:
 func _unhandled_input(event: InputEvent) -> void:
 	if not visible or not root_control.visible:
 		return
-		
+
 	var acionado: bool = (
-		event.is_action_pressed("interact") or
-		event.is_action_pressed("jump") or
-		event.is_action_pressed("ui_accept") or
-		(event is InputEventKey and event.pressed and not event.echo and event.keycode in [KEY_SPACE, KEY_ENTER, KEY_E, KEY_P]) or
-		(event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT)
+		event is InputEventKey
+		and event.pressed
+		and not event.echo
+		and event.keycode in [KEY_SPACE, KEY_ENTER, KEY_KP_ENTER]
 	)
-	
+
 	if acionado:
 		avancar()
 		get_viewport().set_input_as_handled()

@@ -27,6 +27,9 @@ var _completed: bool = false
 var _caixa_dialogo: CaixaDialogo = null
 var _dialogo_kiki_iniciado: bool = false
 
+const DicaTutorialClass = preload("res://src/ui/dica_tutorial.gd")
+var _dica_tutorial: DicaTutorial = null
+
 func _ready() -> void:
 	# Localiza o Caju na cena
 	if has_node("Caju"):
@@ -58,6 +61,8 @@ func _ready() -> void:
 	# Instancia o popup de tutorial e HUD
 	_setup_tutorial_popup()
 	_setup_player_hud()
+	_dica_tutorial = DicaTutorialClass.new()
+	add_child(_dica_tutorial)	
 	_setup_dialogo()
 	
 	if has_node("/root/EventBus"):
@@ -173,12 +178,12 @@ func iniciar_dialogo_kiki() -> void:
 		kiki.anim.play("walk")
 
 	var tween := create_tween()
-	tween.tween_property(kiki, "position:x", kiki.position.x + 55.0, 1.8)
+	tween.tween_property(kiki, "position:x", kiki.position.x + 67.0, 1.6)
 	await tween.finished
 	if kiki.anim:
 		kiki.anim.play("idle")
 		kiki.anim.flip_h = (caju.global_position.x < kiki.global_position.x)
-	await get_tree().create_timer(0.6).timeout
+	await get_tree().create_timer(1.4).timeout
 
 	if kiki.anim:
 		kiki.anim.play("idle")
@@ -244,6 +249,9 @@ func iniciar_dialogo_kiki() -> void:
 			GameManager.register_player(caju)
 		if is_instance_valid(kiki) and not GameManager.players.has(kiki):
 			GameManager.register_player(kiki)
+			
+	if _dica_tutorial:
+		_dica_tutorial.mostrar_dica("Aperte TAB para trocar de personagem")
 
 func _on_player_swapped(novo_jogador: Node2D) -> void:
 	_atualizar_visao(novo_jogador, false)

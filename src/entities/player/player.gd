@@ -149,7 +149,7 @@ func _physics_process(delta: float) -> void:
 	else:
 		var gravity: float = jump_gravity if velocity.y < 0.0 else fall_gravity
 		if not is_on_floor():
-			if can_glide and is_active and velocity.y > 0.0 and (Input.is_action_pressed("jump") or Input.is_action_pressed("ui_accept")):
+			if can_glide and is_active and velocity.y > 0.0 and Input.is_action_pressed("jump"):
 				is_gliding = true
 				velocity.y += gravity * glide_gravity_scale * delta
 				if velocity.y > glide_max_fall_speed:
@@ -334,10 +334,10 @@ func _get_horizontal_input() -> float:
 	return axis
 
 func _is_jump_just_pressed() -> bool:
-	return Input.is_action_just_pressed("jump") or Input.is_action_just_pressed("ui_accept")
+	return Input.is_action_just_pressed("jump")
 
 func _is_jump_just_released() -> bool:
-	return Input.is_action_just_released("jump") or Input.is_action_just_released("ui_accept")
+	return Input.is_action_just_released("jump")
 
 func _update_animation() -> void:
 	if not anim:
