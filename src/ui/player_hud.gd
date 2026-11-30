@@ -145,6 +145,7 @@ func _ensure_coin_hud() -> void:
 	coin_icon = TextureRect.new()
 	coin_icon.name = "CoinIcon"
 	coin_icon.texture = TEXTURE_MOEDA
+	coin_icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	coin_icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	coin_icon.custom_minimum_size = Vector2(10, 10)
 	coin_icon.size_flags_vertical = Control.SIZE_SHRINK_CENTER

@@ -11,7 +11,7 @@ const PlayerHUDClass = preload("res://src/ui/player_hud.gd")
 const CaixaDialogoClass = preload("res://src/ui/caixa_dialogo.tscn")
 const PushableBoxScene: PackedScene = preload("res://src/entities/items/box/pushable_box.tscn")
 
-const EXIT_X_THRESHOLD: float = 2700.0
+const CAMERA_LIMIT_RIGHT: int = 2898
 
 @export var caju: CharacterBody2D
 @export var tody: CharacterBody2D
@@ -21,18 +21,21 @@ var _completed: bool = false
 var tody_preso: bool = true
 var _caixa_dialogo: CaixaDialogo = null
 var _corrente_sprite: Node2D = null
+var _muro: StaticBody2D = null
 
 func _ready() -> void:
+	_muro = get_node_or_null("Muro") as StaticBody2D
+
 	# Localiza o personagem na cena
 	if has_node("Caju"):
 		caju = get_node("Caju")
-		caju.set_camera_limits(0, 2700, 0, 180)
+		caju.set_camera_limits(0, CAMERA_LIMIT_RIGHT, 0, 180)
 	else:
 		push_error("LevelJardim: Caju não foi encontrado!")
 	
 	if has_node("Tody"):
 		tody = get_node("Tody")
-		tody.set_camera_limits(0, 2700, 0, 180)
+		tody.set_camera_limits(0, CAMERA_LIMIT_RIGHT, 0, 180)
 	else:
 		push_error("LevelJardim: Tody não foi encontrado!")
 
@@ -73,6 +76,33 @@ func _setup_crate_link() -> void:
 			caixa1.allowed_character_id = "caju"
 		if "spawn_scene_on_land" in caixa1:
 			caixa1.spawn_scene_on_land = PushableBoxScene
+
+	var caixa3: Node = get_node_or_null("Plataformas/CaixaPos3")
+	var caixa4: StaticBody2D = get_node_or_null("Plataformas/CaixaPos4") as StaticBody2D
+	var caixa5: StaticBody2D = get_node_or_null("Plataformas/CaixaPos5") as StaticBody2D
+	if caixa3 and caixa4:
+		if "target_box" in caixa3:
+			caixa3.target_box = caixa4
+		if "requires_right_side" in caixa3:
+			caixa3.requires_right_side = false
+		if "requires_left_side" in caixa3:
+			caixa3.requires_left_side = true
+		if "allowed_character_id" in caixa3:
+			caixa3.allowed_character_id = "caju"
+		if "spawn_scene_on_land" in caixa3:
+			caixa3.spawn_scene_on_land = null
+
+	if caixa4 and caixa5:
+		if "target_box" in caixa4:
+			caixa4.target_box = caixa5
+		if "requires_right_side" in caixa4:
+			caixa4.requires_right_side = true
+		if "requires_left_side" in caixa4:
+			caixa4.requires_left_side = false
+		if "allowed_character_id" in caixa4:
+			caixa4.allowed_character_id = "caju"
+		if "spawn_scene_on_land" in caixa4:
+			caixa4.spawn_scene_on_land = PushableBoxScene
 
 func _setup_dialogo() -> void:
 	if not has_node("CaixaDialogo"):
@@ -148,8 +178,27 @@ func _setup_player_hud() -> void:
 func _physics_process(_delta: float) -> void:
 	if _completed:
 		return
-	if (caju and caju.position.x >= EXIT_X_THRESHOLD) or (tody and tody.position.x >= EXIT_X_THRESHOLD):
+	if _is_player_on_top_of_muro(caju) or _is_player_on_top_of_muro(tody):
 		_on_level_finished()
+
+func _is_player_on_top_of_muro(player: CharacterBody2D) -> bool:
+	if not is_instance_valid(player) or not is_instance_valid(_muro):
+		return false
+	if not player.is_on_floor():
+		return false
+
+	var muro_rect: Rect2 = _get_body_rect(_muro)
+	var p_rect: Rect2 = _get_body_rect(player)
+	var overlaps_x: bool = p_rect.end.x > muro_rect.position.x + 2.0 and p_rect.position.x < muro_rect.end.x - 2.0
+	var on_top_y: bool = absf(p_rect.end.y - muro_rect.position.y) <= 6.0
+	return overlaps_x and on_top_y
+
+func _get_body_rect(body: CollisionObject2D) -> Rect2:
+	var col: CollisionShape2D = body.get_node_or_null("CollisionShape2D") as CollisionShape2D
+	if col and col.shape is RectangleShape2D:
+		var size: Vector2 = (col.shape as RectangleShape2D).size * col.global_scale.abs()
+		return Rect2(col.global_position - size * 0.5, size)
+	return Rect2(body.global_position - Vector2(16.0, 16.0), Vector2(32.0, 32.0))
 
 func _on_level_finished() -> void:
 	if _completed:
