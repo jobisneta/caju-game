@@ -1,15 +1,6 @@
 class_name LevelTelhado
 extends Node2D
 
-## Rooftop level controller for Caju Game (roof_1.tscn).
-## Environment: Rooftop / Night (Caju & Kiki Co-op).
-## Features:
-## - Automatic dialogue between Caju and Kiki at the start, citing the mother owl and whistle.
-## - Kiki can glide across open gaps and whistle to call mother owl for branch bridges.
-## - Hidden coins visible and collectible exclusively by Kiki.
-## - Pushable crates and scaffolding ladders (andaimes) for climbing.
-## - Zipline descent from the utility pole to the final rooftop.
-## - Transitions to Garden (garden_1.tscn) upon reaching the exit.
 
 const TutorialPopupClass = preload("res://src/ui/tutorial_popup.gd")
 const PlayerHUDClass = preload("res://src/ui/player_hud.gd")
