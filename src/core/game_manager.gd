@@ -13,6 +13,8 @@ var active_player: CharacterBody2D = null
 var players: Array[CharacterBody2D] = []
 var collected_bottles: int = 0
 var coins: int = 0
+var checkpoint_coins: int = 0
+var _last_registered_scene: String = ""
 var score: int = 0
 var level_total_items: int = 0
 var level_collected_items: int = 0
@@ -72,6 +74,8 @@ func load_and_continue_game() -> void:
 		score = cfg.get_value("game", "score", 0)
 		collected_bottles = cfg.get_value("game", "collected_bottles", 0)
 		coins = cfg.get_value("game", "coins", 0)
+		checkpoint_coins = coins
+		_last_registered_scene = ""
 		if has_node("/root/EventBus"):
 			EventBus.coins_updated.emit(coins)
 		get_tree().change_scene_to_file(lvl)
@@ -84,6 +88,8 @@ func start_new_game() -> void:
 	score = 0
 	collected_bottles = 0
 	coins = 0
+	checkpoint_coins = 0
+	_last_registered_scene = ""
 	if has_node("/root/EventBus"):
 		EventBus.coins_updated.emit(coins)
 	save_game("res://src/levels/home/home_1.tscn")
@@ -112,6 +118,11 @@ func clear_players() -> void:
 	players.clear()
 	active_player = null
 
+func _is_checkpoint_scene(scene_path: String) -> bool:
+	if "home_2" in scene_path or "home_3" in scene_path:
+		return false
+	return true
+
 func register_player(player: CharacterBody2D) -> void:
 	clean_invalid_players()
 	if not is_instance_valid(player):
@@ -122,10 +133,15 @@ func register_player(player: CharacterBody2D) -> void:
 			if ("is_active" in player and player.is_active) or players.size() == 1:
 				active_player = player
 				
-	# Salva automaticamente o progresso ao carregar a fase
+	# Salva automaticamente o progresso e moedas de checkpoint ao entrar na fase
 	var tree = get_tree()
 	if tree and tree.current_scene and tree.current_scene.scene_file_path.begins_with("res://src/levels/"):
-		save_game(tree.current_scene.scene_file_path)
+		var scene_path: String = tree.current_scene.scene_file_path
+		if scene_path != _last_registered_scene:
+			_last_registered_scene = scene_path
+			if _is_checkpoint_scene(scene_path):
+				checkpoint_coins = coins
+			save_game(scene_path)
 
 func unregister_player(player: CharacterBody2D) -> void:
 	players.erase(player)
@@ -174,7 +190,6 @@ func collect_coin(_collector: CharacterBody2D = null) -> void:
 	coins += 1
 	score += 5
 	_play_pickup_sfx()
-	save_game()
 	if has_node("/root/EventBus"):
 		EventBus.coins_updated.emit(coins)
 
@@ -228,6 +243,10 @@ func trigger_game_over() -> void:
 	print("GameManager: Game Over! Vida compartilhada zerada.")
 	
 	reset_shared_health()
+	coins = checkpoint_coins
+	_last_registered_scene = ""
+	if has_node("/root/EventBus"):
+		EventBus.coins_updated.emit(coins)
 	
 	var current_scene_path: String = ""
 	if get_tree() and get_tree().current_scene:
@@ -266,6 +285,10 @@ func _deferred_change_or_reload_scene(current_scene_path: String) -> void:
 
 func reiniciar_apos_gameover() -> void:
 	reset_shared_health()
+	coins = checkpoint_coins
+	_last_registered_scene = ""
+	if has_node("/root/EventBus"):
+		EventBus.coins_updated.emit(coins)
 	
 	if cena_para_reiniciar != "":
 		get_tree().call_deferred("change_scene_to_file", cena_para_reiniciar)

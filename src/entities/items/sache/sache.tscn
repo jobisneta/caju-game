@@ -1,0 +1,19 @@
+[gd_scene format=3 uid="uid://4r1phev2mrph"]
+
+[ext_resource type="Script" uid="uid://ccbgvga82euoq" path="res://src/entities/items/bottle/bottle.gd" id="1_btlsc"]
+[ext_resource type="Texture2D" uid="uid://cv7ovbfpbgsc0" path="res://assets/art/world/objects/sache.png" id="1_kpsw4"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_pi8jn"]
+size = Vector2(12, 9)
+
+[node name="Sache" type="Area2D" unique_id=547335305]
+collision_layer = 8
+collision_mask = 2
+script = ExtResource("1_btlsc")
+
+[node name="Sprite2D" type="Sprite2D" parent="." unique_id=1748246939]
+texture = ExtResource("1_kpsw4")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=26792861]
+position = Vector2(0, -0.5)
+shape = SubResource("RectangleShape2D_pi8jn")

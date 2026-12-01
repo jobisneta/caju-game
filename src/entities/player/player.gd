@@ -62,6 +62,7 @@ var is_invulnerable: bool = false
 var last_safe_position: Vector2 = Vector2.ZERO
 var interact_indicator: Sprite2D = null
 var _indicator_time: float = 0.0
+var _is_interacting: bool = false
 
 # Internal kinematics
 var jump_velocity: float
@@ -229,6 +230,10 @@ func _physics_process(delta: float) -> void:
 	_update_interact_indicator(delta)
 
 func _process_active_input(delta: float) -> void:
+	if _is_interacting:
+		velocity.x = move_toward(velocity.x, 0.0, friction * delta)
+		return
+
 	# Horizontal movement with acceleration and friction
 	var direction: float = _get_horizontal_input()
 	if direction != 0.0:
@@ -288,7 +293,7 @@ func get_nearby_interactable() -> Node2D:
 func _update_interact_indicator(delta: float) -> void:
 	if not interact_indicator:
 		return
-	var should_show: bool = is_active and not na_cortina and get_nearby_interactable() != null
+	var should_show: bool = is_active and not na_cortina and not _is_interacting and get_nearby_interactable() != null
 	interact_indicator.visible = should_show
 	if should_show:
 		_indicator_time += delta
@@ -298,10 +303,13 @@ func _update_interact_indicator(delta: float) -> void:
 		interact_indicator.position = INDICATOR_BASE_OFFSET
 
 func interact_with_nearby() -> bool:
-	if not is_inside_tree():
+	if not is_inside_tree() or _is_interacting:
 		return false
 	var target: Node2D = get_nearby_interactable()
 	if target:
+		if target.has_method("uses_hit_animation") and target.uses_hit_animation() and anim and anim.sprite_frames and anim.sprite_frames.has_animation("interact"):
+			_perform_hit_interaction(target)
+			return true
 		target.interact(self)
 		interacted.emit(target)
 		if has_node("/root/EventBus"):
@@ -311,6 +319,32 @@ func interact_with_nearby() -> bool:
 	if has_node("/root/EventBus"):
 		get_node("/root/EventBus").player_interacted.emit(self, null)
 	return false
+
+func _perform_hit_interaction(target: Node2D) -> void:
+	_is_interacting = true
+	if interact_indicator:
+		interact_indicator.visible = false
+	if anim and is_instance_valid(target):
+		anim.flip_h = (target.global_position.x < global_position.x)
+		anim.play("interact")
+
+	var tree: SceneTree = get_tree()
+	if tree:
+		await tree.create_timer(0.20).timeout
+
+	if not is_inside_tree() or not _is_interacting:
+		_is_interacting = false
+		return
+
+	if is_instance_valid(target) and target.has_method("interact"):
+		target.interact(self)
+		interacted.emit(target)
+		if has_node("/root/EventBus"):
+			get_node("/root/EventBus").player_interacted.emit(self, target)
+
+	if tree:
+		await tree.create_timer(0.30).timeout
+	_is_interacting = false
 
 func _process_inactive_physics(delta: float) -> void:
 	# Inactive character decelerates smoothly and maintains physics
@@ -341,6 +375,11 @@ func _is_jump_just_released() -> bool:
 
 func _update_animation() -> void:
 	if not anim:
+		return
+
+	if _is_interacting and anim.sprite_frames and anim.sprite_frames.has_animation("interact"):
+		if anim.animation != "interact":
+			anim.play("interact")
 		return
 	
 	# --- PRIORIDADE MÁXIMA: Escada ---
@@ -377,6 +416,7 @@ func make_active() -> void:
 
 func make_inactive() -> void:
 	is_active = false
+	_is_interacting = false
 	if camera:
 		camera.enabled = false
 	if interact_indicator:
@@ -393,6 +433,7 @@ func set_camera_limits(left: int, right: int, top: int, bottom: int) -> void:
 func take_damage(amount: int = 1, force: bool = false) -> void:
 	if is_invulnerable and not force:
 		return
+	_is_interacting = false
 		
 	var is_lethal: bool = false
 	if is_inside_tree() and has_node("/root/GameManager"):

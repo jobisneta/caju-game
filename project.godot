@@ -31,7 +31,6 @@ window/stretch/mode="canvas_items"
 [gui]
 
 theme/custom="uid://ch4d5mwn3xgpe"
-theme/custom_font="uid://ch4d5mwn3xgpe"
 
 [input]
 

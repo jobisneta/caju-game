@@ -10,6 +10,8 @@ const TutorialPopupClass = preload("res://src/ui/tutorial_popup.gd")
 const PlayerHUDClass = preload("res://src/ui/player_hud.gd")
 const CaixaDialogoClass = preload("res://src/ui/caixa_dialogo.tscn")
 const PushableBoxScene: PackedScene = preload("res://src/entities/items/box/pushable_box.tscn")
+const DicaTutorialClass = preload("res://src/ui/dica_tutorial.gd")
+const BRIGHTEN_SHADER: Shader = preload("res://src/shaders/brighten_sprite.gdshader")
 
 const CAMERA_LIMIT_RIGHT: int = 2898
 
@@ -20,6 +22,7 @@ var current_player: CharacterBody2D
 var _completed: bool = false
 var tody_preso: bool = true
 var _caixa_dialogo: CaixaDialogo = null
+var _dica_tutorial: DicaTutorial = null
 var _corrente_sprite: Node2D = null
 var _muro: StaticBody2D = null
 
@@ -36,6 +39,8 @@ func _ready() -> void:
 	if has_node("Tody"):
 		tody = get_node("Tody")
 		tody.set_camera_limits(0, CAMERA_LIMIT_RIGHT, 0, 180)
+		if tody.anim:
+			tody.anim.flip_h = true
 	else:
 		push_error("LevelJardim: Tody não foi encontrado!")
 
@@ -55,8 +60,9 @@ func _ready() -> void:
 	# Instancia o popup de tutorial e HUD
 	_setup_tutorial_popup()
 	_setup_player_hud()
+	_dica_tutorial = DicaTutorialClass.new()
+	add_child(_dica_tutorial)
 	_setup_dialogo()
-	_setup_corrente_visual()
 	_setup_crate_link()
 	
 	# Dispara o diálogo no início da fase do quintal
@@ -112,27 +118,16 @@ func _setup_dialogo() -> void:
 	else:
 		_caixa_dialogo = get_node("CaixaDialogo")
 
-func _setup_corrente_visual() -> void:
-	if not is_instance_valid(tody):
-		return
-		
-	# Indicador visual de corrente segurando o Tody
-	_corrente_sprite = Line2D.new()
-	_corrente_sprite.name = "CorrenteVisual"
-	_corrente_sprite.width = 2.0
-	_corrente_sprite.default_color = Color(0.65, 0.65, 0.70, 0.95)
-	_corrente_sprite.points = PackedVector2Array([
-		tody.position + Vector2(6, 12),
-		tody.position + Vector2(22, 14)
-	])
-	add_child(_corrente_sprite)
-
 ## Diálogo automático no início do quintal entre Tody e Caju
 func iniciar_dialogo_inicial() -> void:
 	var falas: Array[Dictionary] = [
 		{
 			"personagem": "tody",
-			"texto": "Au au! Caju! Que bom que você conseguiu sair de casa e vir até o quintal!"
+			"texto": "Au au! Caju! Que bom que você acordou! Você desmaiou por muito tempo..."
+		},
+		{
+			"personagem": "caju",
+			"texto": "Aíi..."
 		},
 		{
 			"personagem": "caju",
@@ -140,7 +135,7 @@ func iniciar_dialogo_inicial() -> void:
 		},
 		{
 			"personagem": "tody",
-			"texto": "O humano me acorrentou aqui fora... Não consigo me mover para alcançar o portão de saída!"
+			"texto": "O humano me acorrentou aqui fora... Não consigo sair daqui..."
 		},
 		{
 			"personagem": "caju",
@@ -148,7 +143,15 @@ func iniciar_dialogo_inicial() -> void:
 		},
 		{
 			"personagem": "tody",
-			"texto": "Muito obrigado, Caju! Agora que estou solto, podemos empurrar os obstáculos e passar juntos pelo quintal!"
+			"texto": "Muito obrigado, Caju!"
+		},
+		{
+			"personagem": "caju",
+			"texto": "Vamos logo! achar uma saída daqui!"
+		},
+		{
+			"personagem": "tody",
+			"texto": "Certo! Esse quintal tem muitas caixas, posso te ajudar a empurra-las!"
 		}
 	]
 	
@@ -160,6 +163,8 @@ func iniciar_dialogo_inicial() -> void:
 				_corrente_sprite.queue_free()
 			if has_node("/root/GameManager") and is_instance_valid(tody):
 				GameManager.register_player(tody)
+			if _dica_tutorial:
+				_dica_tutorial.mostrar_dica("Aperte TAB para trocar de personagem")
 		, CONNECT_ONE_SHOT)
 
 func _setup_tutorial_popup() -> void:

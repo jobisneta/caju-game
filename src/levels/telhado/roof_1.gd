@@ -40,6 +40,7 @@ var _items_hud: ItemsHUD = null
 var _chamados_mae_usados: int = 0
 var _pode_chamar_mae: bool = false
 var _queda_final_iniciada: bool = false
+var _kiki_liberada: bool = false
 
 
 func _ready() -> void:
@@ -69,6 +70,11 @@ func _ready() -> void:
 	
 	if kiki and kiki.has_method("make_inactive"):
 		kiki.make_inactive()
+
+	# Impede troca de personagem até Caju se encontrar com Kiki
+	if has_node("/root/GameManager") and kiki:
+		GameManager.players.erase(kiki)
+		GameManager.clean_invalid_players()
 		
 	# Instancia o popup de tutorial e HUD (escondido até o diálogo da mãe)
 	_items_hud = ItemsHUDClass.new()
@@ -321,11 +327,13 @@ func _on_queda_area_body_entered(body: Node2D) -> void:
 
 func _unhandled_input(event: InputEvent) -> void:
 	if not has_node("/root/GameManager"):
-		if event.is_action_pressed("switch_character") or event.is_action_pressed("ui_focus_next"):
+		if _kiki_liberada and (event.is_action_pressed("switch_character") or event.is_action_pressed("ui_focus_next")):
 			switch_character()
 
 
 func switch_character() -> void:
+	if not _kiki_liberada:
+		return
 	if caju and kiki:
 		if current_player == caju:
 			caju.make_inactive()
@@ -366,7 +374,7 @@ func _on_area_mae_kiki_body_entered(body: Node2D) -> void:
 	iniciar_dialogo_mae_kiki()
 
 
-func _on_detector_mae_kiki_body_shape_entered(body_rid: RID, body: Node2D, body_shape_index: int, local_shape_index: int) -> void:
+func _on_detector_mae_kiki_body_shape_entered(_body_rid: RID, body: Node2D, _body_shape_index: int, _local_shape_index: int) -> void:
 	if _dialogo_mae_iniciado:
 		return
 	if body != caju and body != kiki and not body.is_in_group("player"):
@@ -471,6 +479,8 @@ func iniciar_dialogo_kiki() -> void:
 
 	if is_instance_valid(caju):
 		caju.set_physics_process(true)
+
+	_kiki_liberada = true
 
 	if has_node("/root/GameManager"):
 		if is_instance_valid(caju) and not GameManager.players.has(caju):

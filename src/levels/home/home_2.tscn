@@ -1,7 +1,7 @@
 [gd_scene format=3 uid="uid://cb5k2v7w2xyr1"]
 
 [ext_resource type="Script" uid="uid://bq3u0kawcy3el" path="res://src/levels/home/home_2.gd" id="1_2home"]
-[ext_resource type="PackedScene" uid="uid://c8m3k2v7w1xyq" path="res://src/entities/items/bottle/bottle.tscn" id="2_33cqm"]
+[ext_resource type="Texture2D" uid="uid://cliodxk3tdgeb" path="res://assets/art/world/home/flower.png" id="3_cfswg"]
 [ext_resource type="Texture2D" uid="uid://m3h5v0eis75c" path="res://assets/art/world/home/background.png" id="3_xlg7c"]
 [ext_resource type="Texture2D" uid="uid://b2evywmehr5er" path="res://assets/art/world/home/ground.png" id="4_xwcet"]
 [ext_resource type="Texture2D" uid="uid://ch3lqw3rgtkoq" path="res://assets/art/world/home/luminaria.png" id="6_qpk70"]
@@ -10,9 +10,11 @@
 [ext_resource type="Texture2D" uid="uid://rtw1ffmcij6r" path="res://assets/art/world/home/shelf.png" id="7_tmhep"]
 [ext_resource type="Texture2D" uid="uid://b4buqfkrfenfh" path="res://assets/art/world/home/chair.png" id="8_keoab"]
 [ext_resource type="Texture2D" uid="uid://cv4noqjb4nm5e" path="res://assets/art/world/home/escada1.png" id="9_0bqwe"]
+[ext_resource type="PackedScene" uid="uid://cx3edxe7pidai" path="res://src/entities/items/brinquedo/brinquedo.tscn" id="11_cfswg"]
 [ext_resource type="PackedScene" uid="uid://cmlkcuy4xqkcj" path="res://src/entities/player/caju.tscn" id="11_uncqa"]
 [ext_resource type="PackedScene" uid="uid://bp40bxaq7qoca" path="res://src/entities/enemies/glass_bottle/glass_bottle.tscn" id="12_gbhazard"]
 [ext_resource type="AudioStream" uid="uid://2w74yjm877cg" path="res://assets/sounds/musica_casa.ogg" id="12_keoab"]
+[ext_resource type="Script" path="res://src/entities/items/pote_flor.gd" id="13_pote"]
 
 [sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_6b1k3"]
 texture = ExtResource("3_xlg7c")
@@ -21,6 +23,9 @@ texture_region_size = Vector2i(320, 180)
 
 [sub_resource type="TileSet" id="TileSet_coyv1"]
 sources/0 = SubResource("TileSetAtlasSource_6b1k3")
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_6ttax"]
+size = Vector2(8, 8)
 
 [sub_resource type="WorldBoundaryShape2D" id="WorldBoundaryShape2D_6ttax"]
 normal = Vector2(-3.633045e-07, 1)
@@ -56,6 +61,18 @@ tile_map_data = PackedByteArray(0, 0, 9, 0, 5, 0, 0, 0, 0, 0, 0, 0, 0, 0, 29, 0,
 tile_set = SubResource("TileSet_coyv1")
 
 [node name="Environment" type="Node2D" parent="." unique_id=370029938]
+
+[node name="PoteFlor" type="StaticBody2D" parent="Environment" unique_id=1472023315]
+position = Vector2(862, 92)
+collision_layer = 513
+script = ExtResource("13_pote")
+
+[node name="Sprite2D" type="Sprite2D" parent="Environment/PoteFlor" unique_id=296696930]
+texture = ExtResource("3_cfswg")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Environment/PoteFlor" unique_id=52512331]
+position = Vector2(0, 5)
+shape = SubResource("RectangleShape2D_6ttax")
 
 [node name="Cealing" type="StaticBody2D" parent="Environment" unique_id=1050727604]
 position = Vector2(419.00003, -4)
@@ -192,8 +209,8 @@ shape = SubResource("WorldBoundaryShape2D_vjuni")
 
 [node name="Items" type="Node2D" parent="." unique_id=338428424]
 
-[node name="Bottle" parent="Items" unique_id=2115471042 instance=ExtResource("2_33cqm")]
-position = Vector2(724, 72)
+[node name="Brinquedo" parent="Items" unique_id=1117843989 instance=ExtResource("11_cfswg")]
+position = Vector2(721, 72)
 
 [node name="escada" type="Area2D" parent="." unique_id=1048669535]
 position = Vector2(26, 89)

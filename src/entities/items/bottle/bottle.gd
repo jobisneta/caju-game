@@ -6,7 +6,10 @@ extends Area2D
 ## Requires overlapping the item and pressing the interact button (P / E).
 ## Notifies GameManager and EventBus on collection.
 
+var _initial_scale: Vector2 = Vector2.ONE
+
 func _ready() -> void:
+	_initial_scale = scale
 	add_to_group("interactable")
 	# Layer 4 (collectibles = 8), checking Layer 2 (player = 2)
 	collision_layer = 8
@@ -26,10 +29,10 @@ func reveal() -> void:
 	if col:
 		col.set_deferred("disabled", false)
 	if is_inside_tree():
-		scale = Vector2(0.4, 0.4)
+		scale = _initial_scale * 0.4
 		var tween: Tween = create_tween()
 		if tween:
-			tween.tween_property(self, "scale", Vector2.ONE, 0.16).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+			tween.tween_property(self, "scale", _initial_scale, 0.16).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 
 func can_interact(player: CharacterBody2D) -> bool:
 	if not visible or not monitoring or not is_instance_valid(player):

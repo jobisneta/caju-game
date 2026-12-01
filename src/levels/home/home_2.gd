@@ -69,7 +69,7 @@ func _setup_items_hud() -> void:
 	if has_node("/root/GameManager"):
 		GameManager.set_level_items(total_items)
 	if items_hud:
-		items_hud.setup(total_items, 0)
+		items_hud.setup(total_items, 0, preload("res://assets/art/world/home/brinquedo.png"))
 
 func _physics_process(_delta: float) -> void:
 	if _completed:

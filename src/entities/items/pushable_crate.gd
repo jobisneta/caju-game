@@ -54,6 +54,9 @@ func _get_body_rect(body: CollisionObject2D) -> Rect2:
 		return Rect2(col.global_position - size * 0.5, size)
 	return Rect2(body.global_position - Vector2(15.5, 15.5), Vector2(31.0, 31.0))
 
+func uses_hit_animation() -> bool:
+	return true
+
 func can_interact(player: CharacterBody2D) -> bool:
 	if not _is_active or _is_fallen:
 		return false

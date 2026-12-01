@@ -1,0 +1,19 @@
+[gd_scene format=3 uid="uid://cx3edxe7pidai"]
+
+[ext_resource type="Script" uid="uid://ccbgvga82euoq" path="res://src/entities/items/bottle/bottle.gd" id="1_btlsc"]
+[ext_resource type="Texture2D" uid="uid://ch37jgjrx731f" path="res://assets/art/world/home/brinquedo.png" id="1_lpd86"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_pi8jn"]
+size = Vector2(8, 12.5)
+
+[node name="Brinquedo" type="Area2D" unique_id=1117843989]
+collision_layer = 8
+collision_mask = 2
+script = ExtResource("1_btlsc")
+
+[node name="Sprite2D" type="Sprite2D" parent="." unique_id=449420703]
+texture = ExtResource("1_lpd86")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=2132774800]
+position = Vector2(0, 1.75)
+shape = SubResource("RectangleShape2D_pi8jn")

@@ -9,6 +9,7 @@ const TutorialPopupClass = preload("res://src/ui/tutorial_popup.gd")
 const PlayerHUDClass = preload("res://src/ui/player_hud.gd")
 const ItemsHUDClass = preload("res://src/ui/items_hud.gd")
 const RollingBottleScene = preload("res://src/entities/enemies/glass_bottle/rolling_bottle.tscn")
+const PoteFlorScript = preload("res://src/entities/items/pote_flor.gd")
 
 const EXIT_X_THRESHOLD: float = 1220.0
 const BOTTLE_BREAK_MIN_X: float = 570.0
@@ -35,9 +36,30 @@ func _ready() -> void:
 	_setup_player_hud()
 	_setup_items_hud()
 	_setup_crate_link()
+	_setup_pote_flor()
 	_setup_bottle_spawner()
 	_setup_exit_window()
 	_setup_window_light_pulse()
+
+func _setup_pote_flor() -> void:
+	var pote: Node = get_node_or_null("PoteFlor")
+	if not pote:
+		pote = get_node_or_null("Environment/PoteFlor")
+	if not pote or not (pote is StaticBody2D):
+		return
+	if pote.get_script() != PoteFlorScript:
+		pote.set_script(PoteFlorScript)
+		if pote.has_method("_ready"):
+			pote._ready()
+	var pote_body: StaticBody2D = pote as StaticBody2D
+	if "requires_left_side" in pote_body:
+		pote_body.requires_left_side = false
+	if "requires_right_side" in pote_body:
+		pote_body.requires_right_side = true
+	if "fall_target_offset" in pote_body:
+		pote_body.fall_target_offset = Vector2(-28.0, maxf(20.0, 172.0 - pote_body.global_position.y))
+	if "reward_landing_offset" in pote_body:
+		pote_body.reward_landing_offset = Vector2(16.0, -4.0)
 
 func _setup_tutorial_popup() -> void:
 	if not has_node("TutorialPopup"):
@@ -68,12 +90,14 @@ func _setup_items_hud() -> void:
 	if has_node("/root/GameManager"):
 		GameManager.set_level_items(total_items)
 	if items_hud:
-		items_hud.setup(total_items, 0)
+		items_hud.setup(total_items, 0, preload("res://assets/art/world/objects/sache.png"))
 
 func _setup_crate_link() -> void:
 	var caixa1: Node = get_node_or_null("CaixaPos1")
 	var caixa2: StaticBody2D = get_node_or_null("CaixaPos2") as StaticBody2D
-	var hidden_bottle: Node2D = get_node_or_null("Items/Bottle") as Node2D
+	var hidden_item: Node2D = get_node_or_null("Items/Sache") as Node2D
+	if not hidden_item:
+		hidden_item = get_node_or_null("Items/Bottle") as Node2D
 	if caixa1 and caixa2:
 		if "target_box" in caixa1:
 			caixa1.target_box = caixa2
@@ -83,8 +107,8 @@ func _setup_crate_link() -> void:
 			caixa1.requires_left_side = true
 		if "break_on_land" in caixa1:
 			caixa1.break_on_land = true
-		if "reveal_item" in caixa1 and hidden_bottle:
-			caixa1.reveal_item = hidden_bottle
+		if "reveal_item" in caixa1 and hidden_item:
+			caixa1.reveal_item = hidden_item
 
 func _setup_bottle_spawner() -> void:
 	_shelf_bottle_positions.clear()

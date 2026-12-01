@@ -4,6 +4,7 @@
 [ext_resource type="Texture2D" uid="uid://b6sk1al6abcxn" path="res://assets/art/characters/caju/caju_climb.png" id="2_0mfjg"]
 [ext_resource type="Texture2D" uid="uid://bth16nocigpj2" path="res://assets/art/characters/caju/caju_idle.png" id="2_j7u74"]
 [ext_resource type="Texture2D" uid="uid://cv34ingrbmcwx" path="res://assets/art/characters/caju/caju_walk.png" id="3_nn3xb"]
+[ext_resource type="Texture2D" uid="uid://becbdy3117kpj" path="res://assets/art/characters/caju/caju_batendo.png" id="4_u1oyk"]
 [ext_resource type="Texture2D" uid="uid://dccu1j661k6gb" path="res://assets/art/characters/caju/caju_jump.png" id="4_wdttw"]
 [ext_resource type="AudioStream" uid="uid://blkd0uuvvr2mq" path="res://assets/sounds/game_over_sound.wav" id="6_a0x0j"]
 [ext_resource type="AudioStream" uid="uid://cnbhnvwcadq38" path="res://assets/sounds/pulo.wav" id="7_umxgd"]
@@ -25,6 +26,22 @@ region = Rect2(0, 64, 32, 32)
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_ugvny"]
 atlas = ExtResource("2_j7u74")
+region = Rect2(0, 96, 32, 32)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_fvus5"]
+atlas = ExtResource("4_u1oyk")
+region = Rect2(0, 0, 32, 32)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_4sj4c"]
+atlas = ExtResource("4_u1oyk")
+region = Rect2(0, 32, 32, 32)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_6ry77"]
+atlas = ExtResource("4_u1oyk")
+region = Rect2(0, 64, 32, 32)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_c2d64"]
+atlas = ExtResource("4_u1oyk")
 region = Rect2(0, 96, 32, 32)
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_a0x0j"]
@@ -76,6 +93,23 @@ animations = [{
 }, {
 "frames": [{
 "duration": 1.0,
+"texture": SubResource("AtlasTexture_fvus5")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_4sj4c")
+}, {
+"duration": 2.0,
+"texture": SubResource("AtlasTexture_6ry77")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_c2d64")
+}],
+"loop": 0,
+"name": &"interact",
+"speed": 10.0
+}, {
+"frames": [{
+"duration": 1.0,
 "texture": SubResource("AtlasTexture_a0x0j")
 }],
 "loop": 1,
@@ -111,7 +145,7 @@ shape = SubResource("RectangleShape2D_dtg5i")
 
 [node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="." unique_id=1001546926]
 sprite_frames = SubResource("SpriteFrames_gfli6")
-animation = &"walk"
+animation = &"interact"
 autoplay = "idle"
 
 [node name="Camera2D" type="Camera2D" parent="." unique_id=405211235]
