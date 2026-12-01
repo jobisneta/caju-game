@@ -1,6 +1,8 @@
 class_name DicaTutorial
 extends CanvasLayer
 
+signal dica_fechada
+
 const FONT_PIXEL = preload("res://assets/art/ui/PixelifySans-VariableFont_wght.ttf")
 const TEX_CAIXA = preload("res://assets/art/ui/caixa_dialogo.png")
 const COR_TEXTO = Color(0.20, 0.18, 0.16)
@@ -81,13 +83,19 @@ func esconder_dica() -> void:
 
 	_tween = create_tween()
 	_tween.tween_property(_panel, "modulate:a", 0.0, 0.25)
-	_tween.tween_callback(hide)
+	_tween.tween_callback(func() -> void:
+		hide()
+		dica_fechada.emit()
+	)
 
 func _unhandled_input(event: InputEvent) -> void:
 	if not _ativa or _tecla_fechar == KEY_NONE:
 		return
 	if _tecla_fechar == KEY_TAB:
 		if event.is_action_pressed("switch_character") or event.is_action_pressed("ui_focus_next") or (event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_TAB):
+			esconder_dica()
+	elif _tecla_fechar == KEY_P:
+		if event.is_action_pressed("interact") or event.is_action_pressed("click_p") or (event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_P):
 			esconder_dica()
 	elif event is InputEventKey and event.pressed and not event.echo and event.keycode == _tecla_fechar:
 		esconder_dica()

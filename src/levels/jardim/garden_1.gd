@@ -28,6 +28,7 @@ var _muro: StaticBody2D = null
 
 func _ready() -> void:
 	_muro = get_node_or_null("Muro") as StaticBody2D
+	_corrente_sprite = get_node_or_null("Corrente") as Node2D
 
 	# Localiza o personagem na cena
 	if has_node("Caju"):
@@ -118,9 +119,9 @@ func _setup_dialogo() -> void:
 	else:
 		_caixa_dialogo = get_node("CaixaDialogo")
 
-## Diálogo automático no início do quintal entre Tody e Caju
+## Diálogo automático no início do quintal entre Tody e Caju (dividido em 2 partes com quebra da corrente)
 func iniciar_dialogo_inicial() -> void:
-	var falas: Array[Dictionary] = [
+	var falas_parte_1: Array[Dictionary] = [
 		{
 			"personagem": "tody",
 			"texto": "Au au! Caju! Que bom que você acordou! Você desmaiou por muito tempo..."
@@ -140,7 +141,10 @@ func iniciar_dialogo_inicial() -> void:
 		{
 			"personagem": "caju",
 			"texto": "Não se preocupe, amigão! Minhas garras conseguem soltar o fecho dessa corrente num instante."
-		},
+		}
+	]
+
+	var falas_parte_2: Array[Dictionary] = [
 		{
 			"personagem": "tody",
 			"texto": "Muito obrigado, Caju!"
@@ -154,18 +158,132 @@ func iniciar_dialogo_inicial() -> void:
 			"texto": "Certo! Esse quintal tem muitas caixas, posso te ajudar a empurra-las!"
 		}
 	]
-	
-	if _caixa_dialogo:
-		_caixa_dialogo.iniciar_dialogo(falas)
-		_caixa_dialogo.dialogo_finalizado.connect(func():
-			tody_preso = false
-			if is_instance_valid(_corrente_sprite):
-				_corrente_sprite.queue_free()
-			if has_node("/root/GameManager") and is_instance_valid(tody):
-				GameManager.register_player(tody)
-			if _dica_tutorial:
-				_dica_tutorial.mostrar_dica("Aperte TAB para trocar de personagem")
+
+	if not _caixa_dialogo:
+		return
+
+	if is_instance_valid(caju):
+		caju.set_physics_process(false)
+		caju.velocity = Vector2.ZERO
+		if caju.anim:
+			caju.anim.play("idle")
+
+	# Parte 1 do diálogo (falas 1 a 5)
+	_caixa_dialogo.iniciar_dialogo(falas_parte_1)
+	await _caixa_dialogo.dialogo_finalizado
+	if not is_inside_tree():
+		return
+
+	# Esconde o diálogo e anima a destruição da corrente com partículas
+	_caixa_dialogo.hide()
+	await _animar_destruicao_corrente()
+	if not is_inside_tree():
+		return
+
+	# Parte 2 do diálogo (falas 6 a 8)
+	_caixa_dialogo.iniciar_dialogo(falas_parte_2)
+	await _caixa_dialogo.dialogo_finalizado
+	if not is_inside_tree():
+		return
+
+	tody_preso = false
+	if is_instance_valid(caju):
+		caju.set_physics_process(true)
+	if has_node("/root/GameManager") and is_instance_valid(tody):
+		GameManager.register_player(tody)
+	if _dica_tutorial:
+		_dica_tutorial.mostrar_dica("Aperte TAB para trocar de personagem", KEY_TAB)
+		_dica_tutorial.dica_fechada.connect(func() -> void:
+			if is_instance_valid(_dica_tutorial):
+				_dica_tutorial.mostrar_dica("Aperte P para interagir quando aparecer '!'", KEY_P)
 		, CONNECT_ONE_SHOT)
+
+func _animar_destruicao_corrente() -> void:
+	var corrente_pos: Vector2 = _corrente_sprite.global_position if is_instance_valid(_corrente_sprite) else (tody.global_position + Vector2(-18.0, 0.0) if is_instance_valid(tody) else Vector2(73.0, 156.0))
+
+	# Caju se aproxima devagar da corrente e dá uma patada para soltar o fecho
+	if is_instance_valid(caju):
+		var alvo_x: float = corrente_pos.x - 18.0
+		if caju.global_position.x < alvo_x - 2.0:
+			if caju.anim:
+				caju.anim.flip_h = false
+				caju.anim.play("walk")
+			var walk_tween := create_tween()
+			walk_tween.tween_property(caju, "global_position:x", alvo_x, 0.85).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+			await walk_tween.finished
+			if not is_inside_tree():
+				return
+
+		if caju.anim:
+			caju.anim.flip_h = false
+			caju.anim.play("idle")
+		await get_tree().create_timer(0.15).timeout
+		if not is_inside_tree():
+			return
+
+		if caju.anim:
+			if caju.anim.sprite_frames and caju.anim.sprite_frames.has_animation("interact"):
+				caju.anim.play("interact")
+		await get_tree().create_timer(0.22).timeout
+		if not is_inside_tree():
+			return
+
+	# Som e partículas metálicas/faíscas na posição da corrente
+	if has_node("/root/GameManager"):
+		var audio := AudioStreamPlayer.new()
+		audio.stream = preload("res://assets/sounds/som_caixa.mp3")
+		audio.bus = &"SFX"
+		audio.volume_db = -5.0
+		get_node("/root/GameManager").add_child(audio)
+		audio.play()
+		audio.finished.connect(audio.queue_free)
+
+	_spawn_corrente_particles(corrente_pos)
+
+	# Destrói a corrente com efeito de tremor + squash/fade
+	if is_instance_valid(_corrente_sprite):
+		var base_pos: Vector2 = _corrente_sprite.position
+		var break_tween := create_tween()
+		break_tween.tween_property(_corrente_sprite, "position", base_pos + Vector2(-2.0, 0.0), 0.05)
+		break_tween.tween_property(_corrente_sprite, "position", base_pos + Vector2(2.0, 0.0), 0.05)
+		break_tween.parallel().tween_property(_corrente_sprite, "scale", Vector2(1.4, 0.3), 0.16)
+		break_tween.parallel().tween_property(_corrente_sprite, "modulate:a", 0.0, 0.22)
+		await break_tween.finished
+		if is_instance_valid(_corrente_sprite):
+			_corrente_sprite.queue_free()
+
+	if is_instance_valid(caju) and caju.anim:
+		caju.anim.play("idle")
+
+	await get_tree().create_timer(0.65).timeout
+
+func _spawn_corrente_particles(pos: Vector2) -> void:
+	var p := CPUParticles2D.new()
+	p.name = "CorrenteBreakParticles"
+	p.global_position = pos
+	p.z_index = 6
+	p.one_shot = true
+	p.explosiveness = 0.85
+	p.amount = 18
+	p.lifetime = 0.50
+	p.randomness = 0.35
+	p.local_coords = false
+	p.direction = Vector2(0.0, -1.0)
+	p.spread = 85.0
+	p.gravity = Vector2(0.0, 240.0)
+	p.initial_velocity_min = 35.0
+	p.initial_velocity_max = 85.0
+	p.scale_amount_min = 1.4
+	p.scale_amount_max = 2.4
+
+	var grad := Gradient.new()
+	grad.set_color(0, Color(0.82, 0.84, 0.88, 1.0))
+	grad.set_color(1, Color(0.42, 0.44, 0.50, 0.0))
+	p.color_ramp = grad
+
+	add_child(p)
+	p.emitting = true
+	p.finished.connect(p.queue_free)
 
 func _setup_tutorial_popup() -> void:
 	if not has_node("TutorialPopup"):
@@ -210,6 +328,9 @@ func _on_level_finished() -> void:
 		return
 	_completed = true
 	print("Parabéns! Jogo concluído com sucesso! Retornando ao Menu Principal...")
+
+	if has_node("/root/GameManager"):
+		get_node("/root/GameManager").bank_run_coins_to_global()
 	
 	if has_node("/root/EventBus"):
 		get_node("/root/EventBus").level_completed.emit()

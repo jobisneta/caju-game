@@ -7,6 +7,7 @@ const SOM_DERROTA = preload("res://assets/sounds/game_over_sound.wav")
 const SOM_ITEM = preload ("res://assets/sounds/pickup.mp3")
 const SOM_PERDE_VIDA = preload("res://assets/sounds/lose_life.mp3")
 const SAVE_PATH: String = "user://savegame.cfg"
+const PROFILE_PATH: String = "user://profile.cfg"
 
 var cena_para_reiniciar: String = ""
 var active_player: CharacterBody2D = null
@@ -14,6 +15,7 @@ var players: Array[CharacterBody2D] = []
 var collected_bottles: int = 0
 var coins: int = 0
 var checkpoint_coins: int = 0
+var global_coins: int = 0
 var _last_registered_scene: String = ""
 var score: int = 0
 var level_total_items: int = 0
@@ -25,12 +27,50 @@ var shared_health: int = 3
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	shared_health = shared_max_health
+	load_profile()
 	if has_node("/root/EventBus"):
 		var bus = get_node("/root/EventBus")
 		if not bus.level_completed.is_connected(_on_level_completed):
 			bus.level_completed.connect(_on_level_completed)
 		if not bus.item_collected.is_connected(_on_item_collected):
 			bus.item_collected.connect(_on_item_collected)
+
+# ==================== Perfil Global (Moedas para Loja) ====================
+
+func load_profile() -> void:
+	var cfg := ConfigFile.new()
+	if cfg.load(PROFILE_PATH) == OK:
+		global_coins = maxi(0, int(cfg.get_value("profile", "global_coins", 0)))
+	else:
+		global_coins = 0
+
+func save_profile() -> void:
+	var cfg := ConfigFile.new()
+	cfg.set_value("profile", "global_coins", global_coins)
+	cfg.save(PROFILE_PATH)
+
+## Transfere as moedas acumuladas na run atual para o saldo global persistente.
+func bank_run_coins_to_global() -> int:
+	var banked: int = maxi(0, coins)
+	if banked > 0:
+		global_coins += banked
+		save_profile()
+	coins = 0
+	checkpoint_coins = 0
+	if has_node("/root/EventBus"):
+		EventBus.coins_updated.emit(coins)
+		EventBus.global_coins_updated.emit(global_coins)
+	return banked
+
+## Gasta moedas globais (utilitário para a futura loja do menu).
+func spend_global_coins(amount: int) -> bool:
+	if amount <= 0 or global_coins < amount:
+		return false
+	global_coins -= amount
+	save_profile()
+	if has_node("/root/EventBus"):
+		EventBus.global_coins_updated.emit(global_coins)
+	return true
 
 # ==================== Sistema de Save / Load ====================
 

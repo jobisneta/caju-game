@@ -10,6 +10,8 @@ var som_tocado: bool = false
 const TutorialPopupClass = preload("res://src/ui/tutorial_popup.gd")
 const PlayerHUDClass = preload("res://src/ui/player_hud.gd")
 const ItemsHUDClass = preload("res://src/ui/items_hud.gd")
+const CaixaDialogoClass = preload("res://src/ui/caixa_dialogo.tscn")
+const DicaTutorialClass = preload("res://src/ui/dica_tutorial.gd")
 const NEXT_LEVEL_PATH = "res://src/levels/home/home_2.tscn"
 
 # Limite superior de Y para considerar que tocou a borda superior da tela
@@ -20,6 +22,9 @@ var items_hud: CanvasLayer
 
 var _caju_at_top: bool = false
 var _transitioning: bool = false
+var _caixa_dialogo: CaixaDialogo = null
+var _dica_tutorial: DicaTutorial = null
+var _dialogo_inicial_exibido: bool = false
 
 func _ready() -> void:
 	# Localiza o personagem na cena
@@ -32,16 +37,65 @@ func _ready() -> void:
 	if caju and caju.has_method("make_active"):
 		caju.make_active()
 	
-	# Instancia o popup de tutorial com botão '?'
+	# Instancia o popup de tutorial com botão '?', HUDs, diálogo e dicas
 	_setup_tutorial_popup()
 	_setup_player_hud()
 	_setup_items_hud()
+	_setup_dialogo()
+	_dica_tutorial = DicaTutorialClass.new()
+	add_child(_dica_tutorial)
 	_setup_crate_link()
 
 func _setup_tutorial_popup() -> void:
 	var popup = TutorialPopupClass.new()
 	popup.name = "TutorialPopup"
 	add_child(popup)
+	popup.tutorial_closed.connect(_on_tutorial_closed, CONNECT_ONE_SHOT)
+
+func _setup_dialogo() -> void:
+	if not has_node("CaixaDialogo"):
+		_caixa_dialogo = CaixaDialogoClass.instantiate()
+		_caixa_dialogo.name = "CaixaDialogo"
+		add_child(_caixa_dialogo)
+	else:
+		_caixa_dialogo = get_node("CaixaDialogo")
+
+func _on_tutorial_closed() -> void:
+	if _dialogo_inicial_exibido:
+		return
+	_dialogo_inicial_exibido = true
+	call_deferred("iniciar_dialogo_inicial")
+
+func iniciar_dialogo_inicial() -> void:
+	var falas: Array[Dictionary] = [
+		{
+			"personagem": "caju",
+			"texto": "Mais um dia sozinho nesse apartamento... eles quase nunca aparecem, só passam para colocar ração."
+		},
+		{
+			"personagem": "caju",
+			"texto": "Não aguento mais ficar abandonado aqui dentro. Hoje eu vou embora dessa casa!"
+		},
+		{
+			"personagem": "caju",
+			"texto": "Antes de sair, preciso achar meus pertences!"
+		}
+	]
+
+	if _caixa_dialogo:
+		if is_instance_valid(caju):
+			caju.set_physics_process(false)
+			caju.velocity = Vector2.ZERO
+			if caju.anim:
+				caju.anim.play("idle")
+
+		_caixa_dialogo.iniciar_dialogo(falas)
+		_caixa_dialogo.dialogo_finalizado.connect(func() -> void:
+			if is_instance_valid(caju):
+				caju.set_physics_process(true)
+			if _dica_tutorial:
+				_dica_tutorial.mostrar_dica("Aperte P para interagir quando aparecer '!'", KEY_P)
+		, CONNECT_ONE_SHOT)
 
 func _setup_player_hud() -> void:
 	if not has_node("PlayerHUD"):

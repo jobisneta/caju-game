@@ -1,6 +1,8 @@
 class_name TutorialPopup
 extends CanvasLayer
 
+signal tutorial_closed
+
 ## Tutorial Popup UI for Caju Game.
 ## Displays basic controls (WASD, Arrows, Space, Tab).
 ## Can be reopened anytime via the '?' button at the top-right corner.
@@ -183,6 +185,7 @@ func _on_help_pressed() -> void:
 
 func _on_close_pressed() -> void:
 	_hide_tutorial()
+	tutorial_closed.emit()
 
 func _show_tutorial() -> void:
 	overlay.show()
