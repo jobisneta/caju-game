@@ -543,6 +543,9 @@ rotation = -1.5707964
 [node name="Coin" parent="." unique_id=312305987 instance=ExtResource("20_51743")]
 position = Vector2(1259, 122)
 
+[node name="Coin3" parent="." unique_id=810787600 instance=ExtResource("20_51743")]
+position = Vector2(2773, 105)
+
 [node name="CaixaMoeda" type="StaticBody2D" parent="." unique_id=1854699111 node_paths=PackedStringArray("reveal_item")]
 position = Vector2(1259, 123)
 script = ExtResource("17_g20j1")
