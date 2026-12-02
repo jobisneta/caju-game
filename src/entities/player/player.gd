@@ -48,11 +48,14 @@ signal interacted(target: Node2D)
 
 @onready var som_pulo = get_node_or_null("som_pulo")
 
+
 var na_escada: bool = false
 var is_gliding: bool = false
 const VELOCIDADE_ESCALADA = 150.0 # Ajuste a velocidade como preferir
 const EXCLAMATION_TEXTURE: Texture2D = preload("res://assets/art/ui/exclamacao.png")
 const INDICATOR_BASE_OFFSET: Vector2 = Vector2(0.0, -24.0)
+
+
 
 var na_cortina: bool = false
 var cortina_atual: Node2D = null
@@ -79,6 +82,7 @@ var _was_on_floor: bool = false
 @onready var anim: AnimatedSprite2D = get_node_or_null("AnimatedSprite2D") if get_node_or_null("AnimatedSprite2D") else get_node_or_null("AnimatedSprite2D2")
 @onready var camera: Camera2D = get_node_or_null("Camera2D")
 @onready var som_derrota: AudioStreamPlayer = get_node_or_null("SomDerrota")
+@onready var som_cavando: AudioStreamPlayer2D = get_node_or_null("som_cavando")
 
 func _ready() -> void:
 	add_to_group("player")
@@ -332,9 +336,14 @@ func play_digging_animation(duration: float, target_x: float) -> void:
 			anim.flip_h = (target_x < global_position.x)
 		if anim.sprite_frames and anim.sprite_frames.has_animation("digging"):
 			anim.play("digging")
+	if som_cavando:
+		som_cavando.pitch_scale = 7
+		som_cavando.play()
 	var tree: SceneTree = get_tree()
 	if tree:
 		await tree.create_timer(maxf(0.1, duration)).timeout
+	if som_cavando and som_cavando.playing:
+		som_cavando.stop()
 	_is_digging = false
 
 func _perform_hit_interaction(target: Node2D) -> void:
@@ -440,6 +449,8 @@ func make_inactive() -> void:
 	is_active = false
 	_is_interacting = false
 	_is_digging = false
+	if som_cavando and som_cavando.playing:
+		som_cavando.stop()
 	if camera:
 		camera.enabled = false
 	if interact_indicator:

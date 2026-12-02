@@ -70,15 +70,15 @@ func iniciar_dialogo_inicial() -> void:
 	var falas: Array[Dictionary] = [
 		{
 			"personagem": "caju",
-			"texto": "Mais um dia sozinho nesse apartamento... eles quase nunca aparecem, só passam para colocar ração."
+			"texto": "De novo o dia inteiro sem ninguém aqui... Só abrem a porta pra encher o pote e somem."
 		},
 		{
 			"personagem": "caju",
-			"texto": "Não aguento mais ficar abandonado aqui dentro. Hoje eu vou embora dessa casa!"
+			"texto": "A janela do quarto sempre fica aberta, mas eu nunca tive coragem de sair. Hoje eu cansei de esperar por quem não volta."
 		},
 		{
 			"personagem": "caju",
-			"texto": "Antes de sair, preciso achar meus pertences!"
+			"texto": "Só preciso pegar minhas coisas antes de ir."
 		}
 	]
 

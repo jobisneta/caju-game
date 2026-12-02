@@ -14,7 +14,7 @@
 [ext_resource type="PackedScene" uid="uid://cmlkcuy4xqkcj" path="res://src/entities/player/caju.tscn" id="11_uncqa"]
 [ext_resource type="PackedScene" uid="uid://bp40bxaq7qoca" path="res://src/entities/enemies/glass_bottle/glass_bottle.tscn" id="12_gbhazard"]
 [ext_resource type="AudioStream" uid="uid://2w74yjm877cg" path="res://assets/sounds/musica_casa.ogg" id="12_keoab"]
-[ext_resource type="Script" path="res://src/entities/items/pote_flor.gd" id="13_pote"]
+[ext_resource type="Script" uid="uid://i5ppv1txamtx" path="res://src/entities/items/pote_flor.gd" id="13_pote"]
 
 [sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_6b1k3"]
 texture = ExtResource("3_xlg7c")

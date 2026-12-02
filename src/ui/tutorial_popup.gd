@@ -88,7 +88,7 @@ func _build_ui() -> void:
 	
 	# Instruções de controle com cor escura legível
 	var controls_text = Label.new()
-	controls_text.text = "• Mover / Pular: W / A / D\n• Interagir: P\n• Trocar Personagem: TAB"
+	controls_text.text = "• Mover / Pular: W / A / D\n• Trocar Personagem: TAB\n• Interagir: P\n• Pausar: ESC"
 	controls_text.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	controls_text.add_theme_font_override("font", FONT) # <--- Aplicando a fonte
 	controls_text.add_theme_font_size_override("font_size", 7)
@@ -100,18 +100,10 @@ func _build_ui() -> void:
 	hsep.add_theme_stylebox_override("separator", sep_style)
 	vbox.add_child(hsep)
 	
-	var objective_text = Label.new()
-	objective_text.text = "Colete os pertences e suba a escada\naté o topo para passar de fase!"
-	objective_text.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	objective_text.add_theme_font_override("font", FONT) # <--- Aplicando a fonte
-	objective_text.add_theme_font_size_override("font_size", 7)
-	objective_text.add_theme_color_override("font_color", Color(0.22, 0.19, 0.18))
-	vbox.add_child(objective_text)
-	
-	# Botão fechar estilizado com fundo_botao.png
+	# Botão fechar 
 	close_button = Button.new()
 	close_button.text = "Entendido"
-	close_button.add_theme_font_override("font", FONT) # <--- Aplicando a fonte
+	close_button.add_theme_font_override("font", FONT)
 	close_button.add_theme_font_size_override("font_size", 7)
 	close_button.add_theme_color_override("font_color", Color(0.24, 0.16, 0.10))
 	close_button.add_theme_color_override("font_hover_color", Color(0.15, 0.10, 0.05))
@@ -193,7 +185,17 @@ func _show_tutorial() -> void:
 	help_button.hide()
 	var tree: SceneTree = get_tree()
 	if tree:
+		_liberar_musica_da_fase(tree.current_scene)
 		tree.paused = true
+
+func _liberar_musica_da_fase(raiz: Node) -> void:
+	if not is_instance_valid(raiz):
+		return
+	for filho in raiz.get_children():
+		if filho is AudioStreamPlayer or filho is AudioStreamPlayer2D:
+			if filho.playing or filho.autoplay:
+				filho.process_mode = Node.PROCESS_MODE_ALWAYS
+		_liberar_musica_da_fase(filho)
 
 func _hide_tutorial() -> void:
 	overlay.hide()

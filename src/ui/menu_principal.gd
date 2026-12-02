@@ -4,23 +4,27 @@ extends Control
 
 const TEXTURE_MOEDA = preload("res://assets/art/world/objects/moeda.png")
 const FONT = preload("res://assets/art/ui/PixelifySans-VariableFont_wght.ttf")
+const MUSICA_MENU = preload("res://assets/sounds/musica_inicial.mp3") 
 
 @onready var botao_continuar: TextureButton = $VBoxContainer/botao_continuar
 
 var _global_coin_label: Label = null
 
 func _ready() -> void:
+	if has_node("/root/MusicManager"):
+		MusicManager.tocar_musica(MUSICA_MENU)
+
 	# O botão de continuar só aparece se houver um save válido
 	if has_node("/root/GameManager"):
 		botao_continuar.visible = GameManager.has_save()
 	else:
 		botao_continuar.visible = false
 
-	_setup_global_coins_ui()
-	if has_node("/root/EventBus"):
-		var bus = get_node("/root/EventBus")
-		if not bus.global_coins_updated.is_connected(_on_global_coins_updated):
-			bus.global_coins_updated.connect(_on_global_coins_updated)
+#	_setup_global_coins_ui()
+#	if has_node("/root/EventBus"):
+#		var bus = get_node("/root/EventBus")
+#		if not bus.global_coins_updated.is_connected(_on_global_coins_updated):
+#			bus.global_coins_updated.connect(_on_global_coins_updated)
 
 func _setup_global_coins_ui() -> void:
 	var coins_margin := MarginContainer.new()
@@ -68,9 +72,9 @@ func _setup_global_coins_ui() -> void:
 	coin_icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	coins_hbox.add_child(coin_icon)
 
-func _on_global_coins_updated(total_global_coins: int) -> void:
-	if _global_coin_label:
-		_global_coin_label.text = str(maxi(0, total_global_coins))
+#func _on_global_coins_updated(total_global_coins: int) -> void:
+#	if _global_coin_label:
+#		_global_coin_label.text = str(maxi(0, total_global_coins))
 
 func _tocar_click() -> void:
 	if has_node("/root/SettingsManager"):
@@ -78,6 +82,8 @@ func _tocar_click() -> void:
 
 func _on_botao_novo_pressed() -> void:
 	_tocar_click()
+	if has_node("/root/MusicManager"):
+		MusicManager.parar_musica()
 	if has_node("/root/GameManager"):
 		GameManager.start_new_game()
 	else:
@@ -85,6 +91,8 @@ func _on_botao_novo_pressed() -> void:
 
 func _on_botao_continuar_pressed() -> void:
 	_tocar_click()
+	if has_node("/root/MusicManager"):
+		MusicManager.parar_musica()
 	if has_node("/root/GameManager") and GameManager.has_save():
 		GameManager.load_and_continue_game()
 	else:

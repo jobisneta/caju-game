@@ -65,9 +65,24 @@ func _ready() -> void:
 	add_child(_dica_tutorial)
 	_setup_dialogo()
 	_setup_crate_link()
+
+	# Toca o som de vitória e exibe o aviso na primeira entrada no Quintal (Fase 3)
+	if not get_tree().has_meta("vitoria_fase_3"):
+		get_tree().set_meta("vitoria_fase_3", true)
+		if has_node("SomVitoria"):
+			$SomVitoria.play()
+		_mostrar_aviso_checkpoint()
 	
 	# Dispara o diálogo no início da fase do quintal
 	call_deferred("iniciar_dialogo_inicial")
+
+
+func _mostrar_aviso_checkpoint() -> void:
+	if _dica_tutorial:
+		_dica_tutorial.mostrar_dica("Novo checkpoint!", KEY_NONE)
+		await get_tree().create_timer(3.0).timeout
+		if is_instance_valid(_dica_tutorial):
+			_dica_tutorial.esconder_dica()
 
 func _setup_crate_link() -> void:
 	var caixa1: Node = get_node_or_null("Plataformas/CaixaPos1")
@@ -124,42 +139,50 @@ func iniciar_dialogo_inicial() -> void:
 	var falas_parte_1: Array[Dictionary] = [
 		{
 			"personagem": "caju",
-			"texto": "Ai... minha cabeça... Já amanheceu? Aquele galho quebrou e eu apaguei a noite toda..."
+			"texto": "Ai... minha cabeça... Acho que eu apaguei depois da queda..."
 		},
 		{
 			"personagem": "tody",
-			"texto": "Ei, você está bem? Você caiu lá de cima ontem à noite e nem se mexeu até agora."
+			"texto": "Ei, você tá inteiro? Caiu lá de cima ontem à noite e não se mexeu até agora."
 		},
 		{
 			"personagem": "caju",
-			"texto": "Estou inteiro, eu acho... Espera, você está machucado! E por que está preso nessa corrente?"
+			"texto": "Acho que sim..."
+		},
+		{
+			"personagem": "caju",
+			"texto": "Espera, você tá todo machucado. O que aconteceu?"
 		},
 		{
 			"personagem": "tody",
-			"texto": "O dono daqui me deixou acorrentado no quintal... tentei escapar, mas só acabei me machucando."
+			"texto": "Me deixaram preso aqui nessa corrente há dois dias."
+		},
+		{
+			"personagem": "tody",
+			"texto": "Tentei forçar pra sair, mas só acabei piorando tudo."
 		},
 		{
 			"personagem": "caju",
-			"texto": "Espera... fica parado aí, consigo te ajudar a soltar essa corrente com minhas garras."
+			"texto": "Acho que consigo alcançar o fecho e soltar isso pra você. Fica um pouco parado. "
 		}
 	]
 
 	var falas_parte_2: Array[Dictionary] = [
 		{
 			"personagem": "tody",
-			"texto": "Nossa, muito obrigado! Eu já achei que nunca ia sair daqui... A propósito, eu sou o Tody."
+			"texto": "Valeu mesmo... Achei que não ia sair daqui tão cedo. Eu sou o Tody."
 		},
 		{
 			"personagem": "caju",
-			"texto": "Eu sou o Caju. Também preciso sair daqui, mas esse quintal parece difícil de atravessar sozinho."
+			"texto": "Não foi nada, mas agora preciso achar um jeito de sair daqui."
 		},
 		{
 			"personagem": "tody",
-			"texto": "Se a gente trabalhar junto, conseguimos! Posso empurrar as caixas pesadas pelo quintal e cavar o que tiver pelo caminho."
+			"texto": "Os muros são altos demais, mas posso tentar ajudar a empurrar essas caixas jogadas."
 		},
-		{
+{
 			"personagem": "caju",
-			"texto": "Fechado! Vamos dar o fora desse jardim."
+			"texto": "Então vamos logo. Nem eu nem você temos motivo pra ficar aqui."
 		}
 	]
 

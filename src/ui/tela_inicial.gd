@@ -1,9 +1,10 @@
 extends Control
 
+const MUSICA_MENU = preload("res://assets/sounds/musica_inicial.mp3")
 
-# Called when the node enters the scene tree for the first time.
 func _ready() -> void:
-	pass # Replace with function body.
+	if has_node("/root/MusicManager"):
+		MusicManager.tocar_musica(MUSICA_MENU, -12.0)
 
 
 

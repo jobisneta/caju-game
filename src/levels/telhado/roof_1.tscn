@@ -24,6 +24,7 @@
 [ext_resource type="Texture2D" uid="uid://bjusljfxultd1" path="res://assets/raw/crate.png" id="18_51743"]
 [ext_resource type="AudioStream" uid="uid://lslo7ow8xd3j" path="res://assets/sounds/som_caixa.mp3" id="19_eskde"]
 [ext_resource type="PackedScene" uid="uid://bdg6utrqdowv8" path="res://src/entities/items/coin/coin.tscn" id="20_51743"]
+[ext_resource type="AudioStream" uid="uid://bltc1ey33l5e7" path="res://assets/sounds/fimdefase.mp3" id="25_hc31e"]
 
 [sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_taheu"]
 texture = ExtResource("2_x6kwn")
@@ -121,7 +122,7 @@ fill_to = Vector2(0.5, 0)
 script = ExtResource("1_m0388")
 
 [node name="ceu_fundo" type="TileMapLayer" parent="." unique_id=86739168]
-tile_map_data = PackedByteArray("AAAJAAUAAAAAAAAAAAAdAAUAAAAAAAAAAAAxAAUAAAAAAAAAAABFAAUAAAAAAAAAAAAJABAAAAAAAAAAAAAdABAAAAAAAAAAAAAwABAAAAAAAAAAAABDABAAAAAAAAAAAABFABAAAAAAAAAAAABZAAUAAAAAAAAAAABZABAAAAAAAAAAAABtAAUAAAAAAAAAAABtABAAAAAAAAAAAACBAAUAAAAAAAAAAACBABAAAAAAAAAAAACVAAUAAAAAAAAAAACVABAAAAAAAAAAAACoAAUAAAAAAAAAAACoABAAAAAAAAAAAAC7AAUAAAAAAAAAAABYAPr/AAAAAAAAAABsAPr/AAAAAAAAAACAAPr/AAAAAAAAAACUAPr/AAAAAAAAAACnAPr/AAAAAAAAAAC7APr/AAAAAAAAAAC7ABAAAAAAAAAAAABEAPr/AAAAAAAAAAAwAPr/AAAAAAAAAAAJAPr/AAAAAAAAAAAdAPr/AAAAAAAAAAAJAO//AAAAAAAAAAAdAO//AAAAAAAAAAAxAO//AAAAAAAAAABFAO//AAAAAAAAAABZAO//AAAAAAAAAABtAO//AAAAAAAAAACBAO//AAAAAAAAAACVAO7/AAAAAAAAAACVAO//AAAAAAAAAACpAO//AAAAAAAAAAC7AO//AAAAAAAAAAD1/wUAAAAAAAAAAAD1/xAAAAAAAAAAAAD1//r/AAAAAAAAAADh//r/AAAAAAAAAADh/wUAAAAAAAAAAADh/xAAAAAAAAAAAAA=")
+tile_map_data = PackedByteArray("AAAJAAUAAAAAAAAAAAAdAAUAAAAAAAAAAAAxAAUAAAAAAAAAAABFAAUAAAAAAAAAAAAJABAAAAAAAAAAAAAdABAAAAAAAAAAAAAwABAAAAAAAAAAAABDABAAAAAAAAAAAABFABAAAAAAAAAAAABZAAUAAAAAAAAAAABZABAAAAAAAAAAAABtAAUAAAAAAAAAAABtABAAAAAAAAAAAACBAAUAAAAAAAAAAACBABAAAAAAAAAAAACVAAUAAAAAAAAAAACVABAAAAAAAAAAAACoAAUAAAAAAAAAAACoABAAAAAAAAAAAAC7AAUAAAAAAAAAAABYAPr/AAAAAAAAAABsAPr/AAAAAAAAAACAAPr/AAAAAAAAAACUAPr/AAAAAAAAAACnAPr/AAAAAAAAAAC7APr/AAAAAAAAAAC7ABAAAAAAAAAAAABEAPr/AAAAAAAAAAAwAPr/AAAAAAAAAAAJAPr/AAAAAAAAAAAdAPr/AAAAAAAAAAAJAO//AAAAAAAAAAAdAO//AAAAAAAAAAAxAO//AAAAAAAAAABFAO//AAAAAAAAAABZAO//AAAAAAAAAABtAO//AAAAAAAAAACBAO//AAAAAAAAAACVAO7/AAAAAAAAAACVAO//AAAAAAAAAACpAO//AAAAAAAAAAC7AO//AAAAAAAAAAD1/wUAAAAAAAAAAAD1/xAAAAAAAAAAAAD1//r/AAAAAAAAAADh//r/AAAAAAAAAADh/wUAAAAAAAAAAADh/xAAAAAAAAAAAADPAAwAAAAAAAAAAADPAAEAAAAAAAAAAADPAPb/AAAAAAAAAADPAOv/AAAAAAAAAADPABcAAAAAAAAAAAA=")
 tile_set = SubResource("TileSet_dtg5i")
 
 [node name="BackgroundTrees" type="Node2D" parent="." unique_id=1324319186]
@@ -378,6 +379,27 @@ shape = SubResource("RectangleShape2D_dtg5i")
 [node name="direita" type="CollisionShape2D" parent="telhado2_tipo1/StaticBody2D" unique_id=1209296905]
 shape = SubResource("SegmentShape2D_dtg5i")
 
+[node name="telhado2_tipo3" type="Sprite2D" parent="." unique_id=1500138840]
+position = Vector2(3010, 168)
+texture = ExtResource("4_6l4g0")
+region_enabled = true
+region_rect = Rect2(0, 120, 320, 60)
+
+[node name="StaticBody2D" type="StaticBody2D" parent="telhado2_tipo3" unique_id=837477618]
+show_behind_parent = true
+
+[node name="esquerda" type="CollisionShape2D" parent="telhado2_tipo3/StaticBody2D" unique_id=1741097864]
+position = Vector2(-120, 5)
+shape = SubResource("SegmentShape2D_coyv1")
+
+[node name="cima" type="CollisionShape2D" parent="telhado2_tipo3/StaticBody2D" unique_id=1798147210]
+position = Vector2(0, -20)
+shape = SubResource("RectangleShape2D_gfli6")
+
+[node name="direita" type="CollisionShape2D" parent="telhado2_tipo3/StaticBody2D" unique_id=1534729423]
+position = Vector2(135, 1)
+shape = SubResource("SegmentShape2D_6or6s")
+
 [node name="limite_esquerdo" type="StaticBody2D" parent="." unique_id=49162973]
 position = Vector2(-10, 86)
 
@@ -427,12 +449,15 @@ position = Vector2(-189, -136.75)
 shape = SubResource("RectangleShape2D_6or6s")
 
 [node name="CollisionShape2D6" type="CollisionShape2D" parent="predio/StaticBody2D" unique_id=983630407]
-position = Vector2(0, 76)
+position = Vector2(0, -16)
 shape = SubResource("RectangleShape2D_25nce")
 
 [node name="CollisionShape2D7" type="CollisionShape2D" parent="predio/StaticBody2D" unique_id=741271903]
 position = Vector2(94.5, -137)
 shape = SubResource("RectangleShape2D_464tc")
+
+[node name="Coin2" parent="." unique_id=2124297697 instance=ExtResource("20_51743")]
+position = Vector2(44, 186)
 
 [node name="andaime" type="Area2D" parent="." unique_id=1679257386]
 position = Vector2(157, 130)
@@ -573,6 +598,9 @@ volume_db = -10.0
 autoplay = true
 
 [node name="PlayerHUD" parent="." unique_id=279387564 instance=ExtResource("7_ty5dn")]
+
+[node name="SomVitoria" type="AudioStreamPlayer" parent="." unique_id=1612793371]
+stream = ExtResource("25_hc31e")
 
 [connection signal="body_entered" from="limite_baixo" to="." method="_on_queda_area_body_entered"]
 [connection signal="body_entered" from="andaime" to="." method="_on_escada_body_entered"]

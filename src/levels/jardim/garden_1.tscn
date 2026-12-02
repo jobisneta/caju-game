@@ -19,6 +19,7 @@
 [ext_resource type="AudioStream" uid="uid://m10xnxotmear" path="res://assets/sounds/musica_quintal.mp3" id="10_jktnn"]
 [ext_resource type="Texture2D" uid="uid://bbwkab6hdd8b0" path="res://assets/art/world/jardim/muro.png" id="13_tgoxa"]
 [ext_resource type="Texture2D" uid="uid://snwqj78o20yb" path="res://assets/art/world/jardim/corrente.png" id="17_p4nqh"]
+[ext_resource type="AudioStream" uid="uid://bltc1ey33l5e7" path="res://assets/sounds/fimdefase.mp3" id="20_cq8u2"]
 
 [sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_uojfd"]
 texture = ExtResource("2_ms7bx")
@@ -744,3 +745,6 @@ position = Vector2(29, 159)
 stream = ExtResource("10_jktnn")
 volume_db = -10.0
 autoplay = true
+
+[node name="SomVitoria" type="AudioStreamPlayer" parent="." unique_id=1477876508]
+stream = ExtResource("20_cq8u2")

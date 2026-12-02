@@ -85,8 +85,15 @@ func _ready() -> void:
 	_setup_tutorial_popup()
 	_setup_player_hud()
 	_dica_tutorial = DicaTutorialClass.new()
-	add_child(_dica_tutorial)	
+	add_child(_dica_tutorial)
 	_setup_dialogo()
+
+	# Toca o som de vitória e exibe o aviso na primeira entrada no Telhado (Fase 2)
+	if not get_tree().has_meta("vitoria_fase_2"):
+		get_tree().set_meta("vitoria_fase_2", true)
+		if has_node("SomVitoria"):
+			$SomVitoria.play()
+		_mostrar_aviso_checkpoint()
 	
 	if has_node("/root/EventBus"):
 		var bus = get_node("/root/EventBus")
@@ -100,6 +107,13 @@ func _ready() -> void:
 	
 	_setup_detector_kiki()
 
+
+func _mostrar_aviso_checkpoint() -> void:
+	if _dica_tutorial:
+		_dica_tutorial.mostrar_dica("Novo checkpoint", KEY_NONE)
+		await get_tree().create_timer(3.0).timeout
+		if is_instance_valid(_dica_tutorial):
+			_dica_tutorial.esconder_dica()
 
 func _setup_detector_kiki() -> void:
 	if not is_instance_valid(kiki):
