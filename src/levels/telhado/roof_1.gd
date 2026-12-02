@@ -209,12 +209,20 @@ func iniciar_dialogo_mae_kiki() -> void:
 		_dica_tutorial.mostrar_dica("Com a Kiki selecionada, aperte P para chamar a mãe dela", KEY_NONE)
 
 
+const GALHO_FINAL_BLOCK_MARGIN_X: float = 200.0
+
 func tentar_consumir_chamado_mae() -> bool:
-	if not _pode_chamar_mae:
+	if not _pode_chamar_mae or _queda_final_iniciada:
 		return false
 
 	if _caixa_dialogo and _caixa_dialogo.visible:
 		return false
+
+	if is_instance_valid(kiki):
+		var galho_final: Node2D = get_node_or_null("arvore_final/galho_final") as Node2D
+		var galho_x: float = galho_final.global_position.x if is_instance_valid(galho_final) else 2789.0
+		if kiki.global_position.x >= galho_x - GALHO_FINAL_BLOCK_MARGIN_X:
+			return false
 
 	if _chamados_mae_usados >= MAX_CHAMADOS_MAE:
 		if _items_hud:

@@ -123,39 +123,43 @@ func _setup_dialogo() -> void:
 func iniciar_dialogo_inicial() -> void:
 	var falas_parte_1: Array[Dictionary] = [
 		{
-			"personagem": "tody",
-			"texto": "Au au! Caju! Que bom que você acordou! Você desmaiou por muito tempo..."
-		},
-		{
 			"personagem": "caju",
-			"texto": "Aíi..."
-		},
-		{
-			"personagem": "caju",
-			"texto": "Tody! O que aconteceu com você? Por que você está preso nessa corrente?!"
+			"texto": "Ai... minha cabeça... Já amanheceu? Aquele galho quebrou e eu apaguei a noite toda..."
 		},
 		{
 			"personagem": "tody",
-			"texto": "O humano me acorrentou aqui fora... Não consigo sair daqui..."
+			"texto": "Ei, você está bem? Você caiu lá de cima ontem à noite e nem se mexeu até agora."
 		},
 		{
 			"personagem": "caju",
-			"texto": "Não se preocupe, amigão! Minhas garras conseguem soltar o fecho dessa corrente num instante."
+			"texto": "Estou inteiro, eu acho... Espera, você está machucado! E por que está preso nessa corrente?"
+		},
+		{
+			"personagem": "tody",
+			"texto": "O dono daqui me deixou acorrentado no quintal... tentei escapar, mas só acabei me machucando."
+		},
+		{
+			"personagem": "caju",
+			"texto": "Espera... fica parado aí, consigo te ajudar a soltar essa corrente com minhas garras."
 		}
 	]
 
 	var falas_parte_2: Array[Dictionary] = [
 		{
 			"personagem": "tody",
-			"texto": "Muito obrigado, Caju!"
+			"texto": "Nossa, muito obrigado! Eu já achei que nunca ia sair daqui... A propósito, eu sou o Tody."
 		},
 		{
 			"personagem": "caju",
-			"texto": "Vamos logo! achar uma saída daqui!"
+			"texto": "Eu sou o Caju. Também preciso sair daqui, mas esse quintal parece difícil de atravessar sozinho."
 		},
 		{
 			"personagem": "tody",
-			"texto": "Certo! Esse quintal tem muitas caixas, posso te ajudar a empurra-las!"
+			"texto": "Se a gente trabalhar junto, conseguimos! Posso empurrar as caixas pesadas pelo quintal e cavar o que tiver pelo caminho."
+		},
+		{
+			"personagem": "caju",
+			"texto": "Fechado! Vamos dar o fora desse jardim."
 		}
 	]
 

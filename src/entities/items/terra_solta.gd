@@ -35,6 +35,8 @@ func interact(player: CharacterBody2D) -> void:
 		return
 
 	_is_digging = true
+	if player and player.has_method("play_digging_animation"):
+		player.play_digging_animation(dig_duration, global_position.x)
 	_start_dig_sequence()
 
 func _start_dig_sequence() -> void:

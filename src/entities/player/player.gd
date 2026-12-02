@@ -63,6 +63,7 @@ var last_safe_position: Vector2 = Vector2.ZERO
 var interact_indicator: Sprite2D = null
 var _indicator_time: float = 0.0
 var _is_interacting: bool = false
+var _is_digging: bool = false
 
 # Internal kinematics
 var jump_velocity: float
@@ -230,7 +231,7 @@ func _physics_process(delta: float) -> void:
 	_update_interact_indicator(delta)
 
 func _process_active_input(delta: float) -> void:
-	if _is_interacting:
+	if _is_interacting or _is_digging:
 		velocity.x = move_toward(velocity.x, 0.0, friction * delta)
 		return
 
@@ -293,7 +294,7 @@ func get_nearby_interactable() -> Node2D:
 func _update_interact_indicator(delta: float) -> void:
 	if not interact_indicator:
 		return
-	var should_show: bool = is_active and not na_cortina and not _is_interacting and get_nearby_interactable() != null
+	var should_show: bool = is_active and not na_cortina and not _is_interacting and not _is_digging and get_nearby_interactable() != null
 	interact_indicator.visible = should_show
 	if should_show:
 		_indicator_time += delta
@@ -303,7 +304,7 @@ func _update_interact_indicator(delta: float) -> void:
 		interact_indicator.position = INDICATOR_BASE_OFFSET
 
 func interact_with_nearby() -> bool:
-	if not is_inside_tree() or _is_interacting:
+	if not is_inside_tree() or _is_interacting or _is_digging:
 		return false
 	var target: Node2D = get_nearby_interactable()
 	if target:
@@ -319,6 +320,22 @@ func interact_with_nearby() -> bool:
 	if has_node("/root/EventBus"):
 		get_node("/root/EventBus").player_interacted.emit(self, null)
 	return false
+
+func play_digging_animation(duration: float, target_x: float) -> void:
+	if not is_inside_tree():
+		return
+	_is_digging = true
+	if interact_indicator:
+		interact_indicator.visible = false
+	if anim:
+		if absf(target_x - global_position.x) > 1.0:
+			anim.flip_h = (target_x < global_position.x)
+		if anim.sprite_frames and anim.sprite_frames.has_animation("digging"):
+			anim.play("digging")
+	var tree: SceneTree = get_tree()
+	if tree:
+		await tree.create_timer(maxf(0.1, duration)).timeout
+	_is_digging = false
 
 func _perform_hit_interaction(target: Node2D) -> void:
 	_is_interacting = true
@@ -377,6 +394,11 @@ func _update_animation() -> void:
 	if not anim:
 		return
 
+	if _is_digging and anim.sprite_frames and anim.sprite_frames.has_animation("digging"):
+		if anim.animation != "digging":
+			anim.play("digging")
+		return
+
 	if _is_interacting and anim.sprite_frames and anim.sprite_frames.has_animation("interact"):
 		if anim.animation != "interact":
 			anim.play("interact")
@@ -417,6 +439,7 @@ func make_active() -> void:
 func make_inactive() -> void:
 	is_active = false
 	_is_interacting = false
+	_is_digging = false
 	if camera:
 		camera.enabled = false
 	if interact_indicator:
@@ -434,6 +457,7 @@ func take_damage(amount: int = 1, force: bool = false) -> void:
 	if is_invulnerable and not force:
 		return
 	_is_interacting = false
+	_is_digging = false
 		
 	var is_lethal: bool = false
 	if is_inside_tree() and has_node("/root/GameManager"):
