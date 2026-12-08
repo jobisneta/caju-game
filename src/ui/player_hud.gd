@@ -288,7 +288,10 @@ func update_for_player(player: CharacterBody2D) -> void:
 		set_character_portrait(player.portrait_texture)
 	elif "character_id" in player:
 		if player.character_id == "caju":
-			set_character_portrait(TEXTURE_PORTRAIT_CAJU)
+			if has_node("/root/GameManager") and GameManager.has_method("get_caju_portrait_texture"):
+				set_character_portrait(GameManager.get_caju_portrait_texture())
+			else:
+				set_character_portrait(TEXTURE_PORTRAIT_CAJU)
 		elif player.character_id == "kiki":
 			set_character_portrait(TEXTURE_PORTRAIT_KIKI)
 		elif player.character_id == "tody":

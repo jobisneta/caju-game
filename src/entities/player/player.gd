@@ -84,11 +84,22 @@ var _was_on_floor: bool = false
 @onready var som_derrota: AudioStreamPlayer = get_node_or_null("SomDerrota")
 @onready var som_cavando: AudioStreamPlayer2D = get_node_or_null("som_cavando")
 
+var _base_sprite_frames: SpriteFrames = null
+
 func _ready() -> void:
 	add_to_group("player")
 	_calculate_kinematics()
 	_setup_interact_indicator()
 	last_safe_position = global_position
+
+	if anim and anim.sprite_frames:
+		_base_sprite_frames = anim.sprite_frames
+	_apply_equipped_skin()
+
+	if has_node("/root/EventBus"):
+		var bus = get_node("/root/EventBus")
+		if bus.has_signal("skin_changed") and not bus.skin_changed.is_connected(_on_skin_changed):
+			bus.skin_changed.connect(_on_skin_changed)
 	
 	# Register with GameManager if present and sync shared health
 	if has_node("/root/GameManager"):
@@ -100,6 +111,26 @@ func _ready() -> void:
 		make_active()
 	else:
 		make_inactive()
+
+func _apply_equipped_skin() -> void:
+	if character_id != "caju" or not has_node("/root/GameManager"):
+		return
+	var gm = get_node("/root/GameManager")
+	if anim and _base_sprite_frames and gm.has_method("build_caju_sprite_frames"):
+		var prev_anim: StringName = anim.animation
+		var prev_frame: int = anim.frame
+		var was_playing: bool = anim.is_playing()
+		anim.sprite_frames = gm.build_caju_sprite_frames(_base_sprite_frames)
+		if anim.sprite_frames and anim.sprite_frames.has_animation(prev_anim):
+			anim.animation = prev_anim
+			anim.frame = mini(prev_frame, maxi(0, anim.sprite_frames.get_frame_count(prev_anim) - 1))
+			if was_playing:
+				anim.play(prev_anim)
+	if gm.has_method("get_caju_portrait_texture"):
+		portrait_texture = gm.get_caju_portrait_texture()
+
+func _on_skin_changed(_skin_id: String) -> void:
+	_apply_equipped_skin()
 
 func _setup_interact_indicator() -> void:
 	interact_indicator = get_node_or_null("InteractIndicator") as Sprite2D

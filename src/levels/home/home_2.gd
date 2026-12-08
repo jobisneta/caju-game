@@ -20,9 +20,6 @@ var _bottle_spawn_timer: Timer = null
 var _shelf_bottle_positions: Array[Vector2] = []
 var _has_collected_item: bool = false
 
-const DicaTutorialClass = preload("res://src/ui/dica_tutorial.gd")
-var _dica_tutorial: DicaTutorial = null
-
 func _ready() -> void:
 	if has_node("Caju"):
 		caju = get_node("Caju")
@@ -38,8 +35,6 @@ func _ready() -> void:
 	_setup_player_hud()
 	_setup_items_hud()
 	_setup_bottle_spawner()
-	_setup_dica_tutorial()
-	_mostrar_aviso_checkpoint()
 	
 	if has_node("/root/EventBus"):
 		var eb = get_node("/root/EventBus")
@@ -52,11 +47,6 @@ func _setup_tutorial_popup() -> void:
 	add_child(popup)
 	popup.call_deferred("_hide_tutorial")
 
-func _setup_dica_tutorial() -> void:
-	_dica_tutorial = DicaTutorialClass.new()
-	_dica_tutorial.name = "DicaTutorial"
-	add_child(_dica_tutorial)
-	
 func _setup_player_hud() -> void:
 	if not has_node("PlayerHUD"):
 		var hud = PlayerHUDClass.new()
@@ -135,13 +125,6 @@ func _setup_bottle_spawner() -> void:
 	add_child(_bottle_spawn_timer)
 	_bottle_spawn_timer.timeout.connect(_on_bottle_spawn_timer_timeout)
 	_schedule_next_bottle_spawn()
-	
-func _mostrar_aviso_checkpoint() -> void:
-	if _dica_tutorial:
-		_dica_tutorial.mostrar_dica("Novo checkpoint", KEY_NONE)
-		await get_tree().create_timer(3.0).timeout
-		if is_instance_valid(_dica_tutorial):
-			_dica_tutorial.esconder_dica()
 
 func _schedule_next_bottle_spawn() -> void:
 	if _completed or not is_instance_valid(_bottle_spawn_timer):

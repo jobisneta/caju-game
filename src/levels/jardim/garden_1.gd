@@ -18,11 +18,6 @@ const CAMERA_LIMIT_RIGHT: int = 2898
 @export var caju: CharacterBody2D
 @export var tody: CharacterBody2D
 
-@export_group("Limite de Distância")
-@export var distancia_aviso_amigo: float = 480.0
-@export var pixels_apos_aviso: float = 250.0
-@export var histerese_aviso_amigo: float = 30.0
-
 var current_player: CharacterBody2D
 var _completed: bool = false
 var tody_preso: bool = true
@@ -31,13 +26,7 @@ var _dica_tutorial: DicaTutorial = null
 var _corrente_sprite: Node2D = null
 var _muro: StaticBody2D = null
 
-var _aviso_distancia_ativo: bool = false
-var _distancia_max_permitida: float = 0.0
-
 func _ready() -> void:
-	# Executa _physics_process após Caju e Tody para travar o movimento sem trepidação
-	process_physics_priority = 10
-
 	_muro = get_node_or_null("Muro") as StaticBody2D
 	_corrente_sprite = get_node_or_null("Corrente") as Node2D
 
@@ -92,7 +81,7 @@ func _mostrar_aviso_checkpoint() -> void:
 	if _dica_tutorial:
 		_dica_tutorial.mostrar_dica("Novo checkpoint!", KEY_NONE)
 		await get_tree().create_timer(3.0).timeout
-		if is_instance_valid(_dica_tutorial) and not _aviso_distancia_ativo:
+		if is_instance_valid(_dica_tutorial):
 			_dica_tutorial.esconder_dica()
 
 func _setup_crate_link() -> void:
@@ -191,7 +180,7 @@ func iniciar_dialogo_inicial() -> void:
 			"personagem": "tody",
 			"texto": "Os muros são altos demais, mas posso tentar ajudar a empurrar essas caixas jogadas."
 		},
-		{
+{
 			"personagem": "caju",
 			"texto": "Então vamos logo. Nem eu nem você temos motivo pra ficar aqui."
 		}
@@ -232,7 +221,7 @@ func iniciar_dialogo_inicial() -> void:
 	if _dica_tutorial:
 		_dica_tutorial.mostrar_dica("Aperte TAB para trocar de personagem", KEY_TAB)
 		_dica_tutorial.dica_fechada.connect(func() -> void:
-			if is_instance_valid(_dica_tutorial) and not _aviso_distancia_ativo:
+			if is_instance_valid(_dica_tutorial):
 				_dica_tutorial.mostrar_dica("Aperte P para interagir quando aparecer '!'", KEY_P)
 		, CONNECT_ONE_SHOT)
 
@@ -339,45 +328,8 @@ func _setup_player_hud() -> void:
 func _physics_process(_delta: float) -> void:
 	if _completed:
 		return
-	_controlar_distancia_personagens()
 	if _is_player_on_top_of_muro(caju) or _is_player_on_top_of_muro(tody):
 		_on_level_finished()
-
-func _controlar_distancia_personagens() -> void:
-	if _completed:
-		return
-	if not is_instance_valid(caju) or not is_instance_valid(tody):
-		return
-	if _caixa_dialogo and _caixa_dialogo.visible:
-		return
-
-	var ativo: CharacterBody2D = GameManager.active_player if has_node("/root/GameManager") and GameManager.active_player else current_player
-	if not is_instance_valid(ativo) or (ativo != caju and ativo != tody):
-		return
-	var outro: CharacterBody2D = tody if ativo == caju else caju
-
-	var dx: float = ativo.global_position.x - outro.global_position.x
-	var dist_x: float = absf(dx)
-
-	if not _aviso_distancia_ativo:
-		if dist_x >= distancia_aviso_amigo:
-			_aviso_distancia_ativo = true
-			_distancia_max_permitida = dist_x + pixels_apos_aviso
-			if _dica_tutorial:
-				_dica_tutorial.mostrar_dica("Ei, não deixe seu amigo para trás!", KEY_NONE)
-	else:
-		if dist_x <= maxf(0.0, distancia_aviso_amigo - histerese_aviso_amigo):
-			_aviso_distancia_ativo = false
-			if _dica_tutorial:
-				_dica_tutorial.esconder_dica()
-			return
-
-		if dist_x > _distancia_max_permitida:
-			var direcao_afastamento: float = signf(dx)
-			if dist_x <= _distancia_max_permitida + 20.0:
-				ativo.global_position.x = outro.global_position.x + direcao_afastamento * _distancia_max_permitida
-			if signf(ativo.velocity.x) == direcao_afastamento:
-				ativo.velocity.x = 0.0
 
 func _is_player_on_top_of_muro(player: CharacterBody2D) -> bool:
 	if not is_instance_valid(player) or not is_instance_valid(_muro):

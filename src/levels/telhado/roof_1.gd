@@ -42,18 +42,8 @@ var _pode_chamar_mae: bool = false
 var _queda_final_iniciada: bool = false
 var _kiki_liberada: bool = false
 
-@export_group("Limite de Distância")
-@export var distancia_aviso_amigo: float = 480.0
-@export var pixels_apos_aviso: float = 250.0
-@export var histerese_aviso_amigo: float = 30.0
-
-var _aviso_distancia_ativo: bool = false
-var _distancia_max_permitida: float = 0.0
-
 
 func _ready() -> void:
-	# Executa _physics_process após Caju e Kiki para travar o movimento sem trepidação
-	process_physics_priority = 10
 	# Localiza o Caju na cena
 	if has_node("Caju"):
 		caju = get_node("Caju")
@@ -319,62 +309,11 @@ func _setup_player_hud() -> void:
 
 
 func _physics_process(_delta: float) -> void:
-	_controlar_distancia_personagens()
-
-
-func _controlar_distancia_personagens() -> void:
-	if not _kiki_liberada or _completed or _queda_final_iniciada:
-		return
-	if not is_instance_valid(caju) or not is_instance_valid(kiki):
-		return
-	if _caixa_dialogo and _caixa_dialogo.visible:
-		return
-
-	var ativo: CharacterBody2D = GameManager.active_player if has_node("/root/GameManager") and GameManager.active_player else current_player
-	if not is_instance_valid(ativo) or (ativo != caju and ativo != kiki):
-		return
-	var outro: CharacterBody2D = kiki if ativo == caju else caju
-
-	var dx: float = ativo.global_position.x - outro.global_position.x
-	var dist_x: float = absf(dx)
-
-	if not _aviso_distancia_ativo:
-		if dist_x >= distancia_aviso_amigo:
-			_aviso_distancia_ativo = true
-			_distancia_max_permitida = dist_x + pixels_apos_aviso
-			if _dica_tutorial:
-				_dica_tutorial.mostrar_dica("Ei, não deixe seu amigo para trás!", KEY_NONE)
-	else:
-		if dist_x <= maxf(0.0, distancia_aviso_amigo - histerese_aviso_amigo):
-			_aviso_distancia_ativo = false
-			_restaurar_ou_esconder_dica_distancia()
-			return
-
-		if dist_x > _distancia_max_permitida:
-			var direcao_afastamento: float = signf(dx)
-			# Impede afastar além do limite permitido após o aviso aparecer
-			if dist_x <= _distancia_max_permitida + 20.0:
-				ativo.global_position.x = outro.global_position.x + direcao_afastamento * _distancia_max_permitida
-			if signf(ativo.velocity.x) == direcao_afastamento:
-				ativo.velocity.x = 0.0
-
-
-func _restaurar_ou_esconder_dica_distancia() -> void:
-	if not _dica_tutorial:
-		return
-	if _etapa_dica_mae == 1:
-		_dica_tutorial.mostrar_dica("Com a Kiki selecionada, aperte P para chamar a mãe dela", KEY_NONE)
-	elif _etapa_dica_mae == 3:
-		_dica_tutorial.mostrar_dica("Aperte P para ela soltar o galho", KEY_NONE)
-	else:
-		_dica_tutorial.esconder_dica()
+	pass
 
 
 func iniciar_queda_final() -> void:
 	_queda_final_iniciada = true
-	if _aviso_distancia_ativo:
-		_aviso_distancia_ativo = false
-		_restaurar_ou_esconder_dica_distancia()
 
 
 func _on_level_finished() -> void:
