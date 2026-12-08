@@ -206,7 +206,7 @@ position = Vector2(289, 178)
 collision_mask = 0
 
 [node name="Sprite2D" type="Sprite2D" parent="Environment/Floor" unique_id=81246088]
-position = Vector2(43.500015, 0)
+position = Vector2(31.500015, 0)
 scale = Vector2(2.021875, 1)
 texture = ExtResource("3_ev24y")
 
