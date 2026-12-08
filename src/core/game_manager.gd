@@ -299,9 +299,15 @@ func _deferred_change_or_reload_scene(current_scene_path: String) -> void:
 		return
 		
 	# Define qual checkpoint será carregado quando o jogador reiniciar após Game Over
-	if "home" in current_scene_path:
-		print("GameManager: Morte na Casa detectada. Checkpoint -> home_1.tscn")
+	if "home_1" in current_scene_path:
+		print("GameManager: Morte na Casa 1. Checkpoint -> home_1.tscn")
 		cena_para_reiniciar = "res://src/levels/home/home_1.tscn"
+	elif "home_2" in current_scene_path:
+		print("GameManager: Morte na Casa 2. Checkpoint -> home_2.tscn")
+		cena_para_reiniciar = "res://src/levels/home/home_2.tscn"
+	elif "home_3" in current_scene_path:
+		print("GameManager: Morte na Casa 3. Checkpoint -> home_3.tscn")
+		cena_para_reiniciar = "res://src/levels/home/home_3.tscn"
 	elif "telhado" in current_scene_path or "roof" in current_scene_path:
 		print("GameManager: Morte no telhado detectada. Checkpoint -> roof_1.tscn")
 		cena_para_reiniciar = "res://src/levels/telhado/roof_1.tscn"
