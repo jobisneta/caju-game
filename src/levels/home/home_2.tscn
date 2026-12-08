@@ -75,7 +75,7 @@ position = Vector2(0, 5)
 shape = SubResource("RectangleShape2D_6ttax")
 
 [node name="Cealing" type="StaticBody2D" parent="Environment" unique_id=1050727604]
-position = Vector2(419.00003, -4)
+position = Vector2(423, -4)
 scale = Vector2(2.609375, 1)
 collision_mask = 0
 
@@ -96,7 +96,7 @@ position = Vector2(253.5, 1)
 shape = SubResource("WorldBoundaryShape2D_c5qua")
 
 [node name="Luminaria" type="StaticBody2D" parent="Environment" unique_id=1891947479]
-position = Vector2(464, 21)
+position = Vector2(468, 21)
 collision_mask = 0
 
 [node name="Sprite2D" type="Sprite2D" parent="Environment/Luminaria" unique_id=17231166]
@@ -107,7 +107,7 @@ position = Vector2(0, 30.5)
 shape = SubResource("RectangleShape2D_464tc")
 
 [node name="Prateleira" type="StaticBody2D" parent="Environment" unique_id=438107696]
-position = Vector2(347, 82)
+position = Vector2(356, 82)
 collision_mask = 0
 
 [node name="Sprite2D" type="Sprite2D" parent="Environment/Prateleira" unique_id=2075226542]
@@ -118,7 +118,7 @@ texture = ExtResource("7_ll5lq")
 shape = SubResource("RectangleShape2D_dtg5i")
 
 [node name="Prateleira3" type="StaticBody2D" parent="Environment" unique_id=919239457]
-position = Vector2(114, 106)
+position = Vector2(123, 106)
 collision_mask = 0
 
 [node name="Sprite2D" type="Sprite2D" parent="Environment/Prateleira3" unique_id=2094073940]
@@ -151,7 +151,7 @@ texture = ExtResource("7_ll5lq")
 shape = SubResource("RectangleShape2D_dtg5i")
 
 [node name="Estante" type="StaticBody2D" parent="Environment" unique_id=138010927]
-position = Vector2(235, 128)
+position = Vector2(240, 128)
 
 [node name="Sprite2D" type="Sprite2D" parent="Environment/Estante" unique_id=1738461091]
 texture = ExtResource("7_qvkdx")
@@ -171,7 +171,7 @@ position = Vector2(0, -46)
 shape = SubResource("RectangleShape2D_pi8jn")
 
 [node name="Cadeira" type="StaticBody2D" parent="Environment" unique_id=159018480]
-position = Vector2(185, 141)
+position = Vector2(190, 141)
 
 [node name="Sprite2D" type="Sprite2D" parent="Environment/Cadeira" unique_id=135644933]
 texture = ExtResource("8_keoab")
@@ -182,16 +182,16 @@ position = Vector2(0, 2)
 shape = SubResource("RectangleShape2D_vjuni")
 
 [node name="GlassBottle4" parent="Environment" unique_id=760144183 instance=ExtResource("12_gbhazard")]
-position = Vector2(216, 95)
+position = Vector2(221, 95)
 
 [node name="GlassBottle3" parent="Environment" unique_id=917908215 instance=ExtResource("12_gbhazard")]
-position = Vector2(220, 117)
+position = Vector2(225, 117)
 
 [node name="GlassBottle2" parent="Environment" unique_id=1979197508 instance=ExtResource("12_gbhazard")]
-position = Vector2(238, 117)
+position = Vector2(243, 117)
 
 [node name="GlassBottle1" parent="Environment" unique_id=702071793 instance=ExtResource("12_gbhazard")]
-position = Vector2(255, 95)
+position = Vector2(260, 95)
 
 [node name="LeftWall" type="StaticBody2D" parent="Environment" unique_id=1539741054]
 position = Vector2(-1, 88)
@@ -225,7 +225,7 @@ position = Vector2(0, -7.6293945e-06)
 texture = ExtResource("9_0bqwe")
 
 [node name="Caju" parent="." unique_id=189020559 instance=ExtResource("11_uncqa")]
-position = Vector2(802, 160)
+position = Vector2(881, 159)
 
 [node name="musica_fundo" type="AudioStreamPlayer" parent="." unique_id=1069644096]
 stream = ExtResource("12_keoab")
