@@ -42,9 +42,32 @@ func can_interact(player: CharacterBody2D) -> bool:
 func interact(player: CharacterBody2D) -> void:
 	if not can_interact(player):
 		return
+	var hud: Node = _find_items_hud()
+	if hud and hud.has_method("play_item_collect_effect"):
+		var screen_pos: Vector2 = get_canvas_transform() * global_position
+		hud.play_item_collect_effect(screen_pos, _get_item_texture())
 	if has_node("/root/GameManager"):
 		get_node("/root/GameManager").collect_bottle(player)
 	queue_free()
+
+func _find_items_hud() -> Node:
+	var scene: Node = get_tree().current_scene
+	if not scene:
+		return null
+	var hud: Node = scene.get_node_or_null("ItemsHUD")
+	if hud:
+		return hud
+	return scene.find_child("ItemsHUD", true, false)
+
+func _get_item_texture() -> Texture2D:
+	for child in get_children():
+		if child is Sprite2D and (child as Sprite2D).texture:
+			return (child as Sprite2D).texture
+		if child is AnimatedSprite2D:
+			var anim: AnimatedSprite2D = child as AnimatedSprite2D
+			if anim.sprite_frames and anim.sprite_frames.has_animation(anim.animation):
+				return anim.sprite_frames.get_frame_texture(anim.animation, anim.frame)
+	return null
 
 func _on_body_entered(_body: Node2D) -> void:
 	# Mantido vazio para compatibilidade com conexões existentes na cena;

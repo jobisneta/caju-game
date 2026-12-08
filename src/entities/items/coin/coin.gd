@@ -26,9 +26,31 @@ func can_interact(player: CharacterBody2D) -> bool:
 func interact(player: CharacterBody2D) -> void:
 	if not can_interact(player):
 		return
+	var hud: Node = _find_player_hud()
+	if hud and hud.has_method("play_coin_collect_effect"):
+		var screen_pos: Vector2 = get_canvas_transform() * global_position
+		hud.play_coin_collect_effect(screen_pos, _get_coin_texture())
 	if has_node("/root/GameManager"):
 		get_node("/root/GameManager").collect_coin(player)
 	queue_free()
+
+func _find_player_hud() -> Node:
+	var scene: Node = get_tree().current_scene
+	if not scene:
+		return null
+	var hud: Node = scene.get_node_or_null("PlayerHUD")
+	if hud:
+		return hud
+	return scene.find_child("PlayerHUD", true, false)
+
+func _get_coin_texture() -> Texture2D:
+	var sprite: Sprite2D = get_node_or_null("Sprite2D") as Sprite2D
+	if sprite and sprite.texture:
+		return sprite.texture
+	var anim: AnimatedSprite2D = get_node_or_null("AnimatedSprite2D") as AnimatedSprite2D
+	if anim and anim.sprite_frames and anim.sprite_frames.has_animation(anim.animation):
+		return anim.sprite_frames.get_frame_texture(anim.animation, anim.frame)
+	return null
 
 ## Anima a moeda saindo da terra cavada em um pequeno salto para o lado e caindo próxima ao buraco.
 func pop_from_dig(start_pos: Vector2, landing_offset: Vector2 = Vector2(10.0, -8.0)) -> void:

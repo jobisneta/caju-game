@@ -411,7 +411,10 @@ size = Vector2(90, 12)
 size = Vector2(54, 12)
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_te11q"]
-size = Vector2(66, 14)
+size = Vector2(42, 12)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_hyqau"]
+size = Vector2(65, 16)
 
 [sub_resource type="WorldBoundaryShape2D" id="WorldBoundaryShape2D_pi8jn"]
 normal = Vector2(1, 0)
@@ -693,8 +696,9 @@ disabled = true
 [node name="Plataforma18" type="StaticBody2D" parent="Plataformas" unique_id=1028331253]
 position = Vector2(2703, 169)
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="Plataformas/Plataforma18" unique_id=2140429500]
-shape = SubResource("RectangleShape2D_te11q")
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Plataformas/Plataforma18" unique_id=822459652]
+position = Vector2(0, 1)
+shape = SubResource("RectangleShape2D_hyqau")
 
 [node name="TerraSolta2" parent="Plataformas" unique_id=1614473338 instance=ExtResource("7_u8bji")]
 position = Vector2(2753, 177)

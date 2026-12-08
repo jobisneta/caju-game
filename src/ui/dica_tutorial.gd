@@ -44,7 +44,7 @@ func _construir_ui() -> void:
 
 	add_child(_panel)
 
-func mostrar_dica(texto: String, tecla_fechar: Key = KEY_TAB) -> void:
+func mostrar_dica(texto: String, tecla_fechar: Key = KEY_TAB, duracao_auto_fechar: float = 0.0) -> void:
 	if _tween and _tween.is_valid():
 		_tween.kill()
 
@@ -66,13 +66,20 @@ func mostrar_dica(texto: String, tecla_fechar: Key = KEY_TAB) -> void:
 
 	_panel.position = pos_inicial
 
+	var tempo_centro: float = 2.5 if duracao_auto_fechar <= 0.0 else minf(2.0, duracao_auto_fechar * 0.45)
+
 	_tween = create_tween()
 	_tween.tween_property(_panel, "modulate:a", 1.0, 0.25)
-	_tween.tween_interval(2.5)
+	_tween.tween_interval(tempo_centro)
 	_tween.set_parallel(true)
 	_tween.tween_property(_panel, "position", pos_topo_centro, 0.45).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
 	_tween.tween_property(_panel, "scale", Vector2(escala_final, escala_final), 0.45).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
 	_tween.tween_property(_panel, "modulate:a", 0.85, 0.45)
+
+	if duracao_auto_fechar > 0.0:
+		var tempo_topo: float = maxf(0.5, duracao_auto_fechar - (0.25 + tempo_centro + 0.45))
+		_tween.chain().tween_interval(tempo_topo)
+		_tween.chain().tween_callback(esconder_dica)
 
 func esconder_dica() -> void:
 	if not _ativa:

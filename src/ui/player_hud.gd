@@ -22,6 +22,8 @@ var hearts_container: HBoxContainer
 var heart_icons: Array[TextureRect] = []
 var coin_count_label: Label
 var coin_icon: TextureRect
+var _pending_coin_arrivals: int = 0
+var _coin_pulse_tween: Tween
 
 func _ready() -> void:
 	layer = 10 # Acima do jogo e câmera, abaixo do tutorial (100)
@@ -168,8 +170,101 @@ func set_health(val: int) -> void:
 
 func set_coins(val: int) -> void:
 	current_coins = maxi(0, val)
+	_update_coins_display()
+
+func _update_coins_display() -> void:
 	if coin_count_label:
-		coin_count_label.text = str(current_coins)
+		var displayed: int = maxi(0, current_coins - _pending_coin_arrivals)
+		coin_count_label.text = str(displayed)
+
+func play_coin_collect_effect(start_screen_pos: Vector2, texture: Texture2D = null) -> void:
+	var root_control: Control = get_node_or_null("HUDControl") as Control
+	if not root_control or not coin_icon:
+		return
+
+	_pending_coin_arrivals += 1
+
+	var flying := TextureRect.new()
+	flying.texture = texture if texture != null else TEXTURE_MOEDA
+	flying.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	flying.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	flying.size = Vector2(10, 10)
+	flying.pivot_offset = flying.size * 0.5
+	flying.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	flying.z_index = 20
+	root_control.add_child(flying)
+
+	var p0: Vector2 = start_screen_pos - flying.size * 0.5
+	var p2: Vector2 = coin_icon.get_global_rect().get_center() - flying.size * 0.5
+	var p1: Vector2 = p0.lerp(p2, 0.45) + Vector2(0.0, -16.0)
+	flying.position = p0
+	flying.scale = Vector2(1.2, 1.2)
+
+	var tween: Tween = flying.create_tween()
+	tween.set_parallel(true)
+	tween.tween_method(func(t: float) -> void:
+		if not is_instance_valid(flying):
+			return
+		var q0: Vector2 = p0.lerp(p1, t)
+		var q1: Vector2 = p1.lerp(p2, t)
+		flying.position = q0.lerp(q1, t)
+	, 0.0, 1.0, 0.36).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN_OUT)
+	tween.tween_property(flying, "scale", Vector2(0.95, 0.95), 0.36).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+	tween.chain().tween_callback(func() -> void:
+		if is_instance_valid(flying):
+			flying.queue_free()
+		_pending_coin_arrivals = maxi(0, _pending_coin_arrivals - 1)
+		_update_coins_display()
+		_pulse_coin_icon()
+	)
+
+func _pulse_coin_icon() -> void:
+	if not coin_icon:
+		return
+	coin_icon.pivot_offset = coin_icon.size * 0.5
+	if _coin_pulse_tween and _coin_pulse_tween.is_valid():
+		_coin_pulse_tween.kill()
+	coin_icon.scale = Vector2.ONE
+	coin_icon.modulate = Color.WHITE
+
+	var default_label_color := Color(1.0, 0.96, 0.85)
+	var flash_yellow := Color(1.0, 0.88, 0.12)
+
+	# Overlay aditivo amarelo sobre o ícone para destacar o brilho mesmo em gl_compatibility
+	var old_overlay: Node = coin_icon.get_node_or_null("FlashOverlay")
+	if old_overlay:
+		old_overlay.queue_free()
+	var flash_overlay := TextureRect.new()
+	flash_overlay.name = "FlashOverlay"
+	flash_overlay.texture = coin_icon.texture
+	flash_overlay.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	flash_overlay.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	flash_overlay.set_anchors_preset(Control.PRESET_FULL_RECT)
+	flash_overlay.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var add_mat := CanvasItemMaterial.new()
+	add_mat.blend_mode = CanvasItemMaterial.BLEND_MODE_ADD
+	flash_overlay.material = add_mat
+	flash_overlay.modulate = Color(1.0, 0.92, 0.20, 0.95)
+	coin_icon.add_child(flash_overlay)
+
+	_coin_pulse_tween = create_tween()
+	_coin_pulse_tween.set_parallel(true)
+	_coin_pulse_tween.tween_property(coin_icon, "scale", Vector2(1.42, 1.42), 0.10).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	if coin_count_label:
+		_coin_pulse_tween.tween_method(func(c: Color) -> void:
+			coin_count_label.add_theme_color_override("font_color", c)
+		, default_label_color, flash_yellow, 0.10)
+	_coin_pulse_tween.chain().set_parallel(true)
+	_coin_pulse_tween.tween_property(coin_icon, "scale", Vector2.ONE, 0.22).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	_coin_pulse_tween.tween_property(flash_overlay, "modulate:a", 0.0, 0.22).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	if coin_count_label:
+		_coin_pulse_tween.tween_method(func(c: Color) -> void:
+			coin_count_label.add_theme_color_override("font_color", c)
+		, flash_yellow, default_label_color, 0.22)
+	_coin_pulse_tween.chain().tween_callback(func() -> void:
+		if is_instance_valid(flash_overlay):
+			flash_overlay.queue_free()
+	)
 
 func take_damage(amount: int = 1) -> void:
 	set_health(current_health - amount)

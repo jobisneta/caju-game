@@ -8,6 +8,7 @@ extends Node2D
 const TutorialPopupClass = preload("res://src/ui/tutorial_popup.gd")
 const PlayerHUDClass = preload("res://src/ui/player_hud.gd")
 const ItemsHUDClass = preload("res://src/ui/items_hud.gd")
+const DicaTutorialClass = preload("res://src/ui/dica_tutorial.gd")
 const RollingBottleScene = preload("res://src/entities/enemies/glass_bottle/rolling_bottle.tscn")
 const PoteFlorScript = preload("res://src/entities/items/pote_flor.gd")
 
@@ -19,6 +20,7 @@ const BOTTLE_SPAWN_MAX_INTERVAL: float = 2.0
 @export var caju: CharacterBody2D
 
 var items_hud: CanvasLayer
+var dica_tutorial: DicaTutorial
 var _completed: bool = false
 var _bottle_spawn_timer: Timer = null
 var _shelf_bottle_positions: Array[Vector2] = []
@@ -35,11 +37,22 @@ func _ready() -> void:
 	_setup_tutorial_popup()
 	_setup_player_hud()
 	_setup_items_hud()
+	_setup_water_warning()
 	_setup_crate_link()
 	_setup_pote_flor()
 	_setup_bottle_spawner()
 	_setup_exit_window()
 	_setup_window_light_pulse()
+
+func _setup_water_warning() -> void:
+	if not has_node("DicaTutorial"):
+		dica_tutorial = DicaTutorialClass.new()
+		dica_tutorial.name = "DicaTutorial"
+		add_child(dica_tutorial)
+	else:
+		dica_tutorial = get_node("DicaTutorial") as DicaTutorial
+	if dica_tutorial:
+		dica_tutorial.mostrar_dica("Cuidado! A água no chão causa dano!", KEY_NONE, 4.5)
 
 func _setup_pote_flor() -> void:
 	var pote: Node = get_node_or_null("PoteFlor")

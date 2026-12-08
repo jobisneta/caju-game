@@ -17,6 +17,8 @@ var label_prompt: Label
 var item_icon: TextureRect
 var label_count: Label
 var _is_flashing: bool = false
+var _pending_item_arrivals: int = 0
+var _item_pulse_tween: Tween
 
 
 func _ready() -> void:
@@ -122,7 +124,96 @@ func set_items_count(collected: int, total: int) -> void:
 
 func _update_display() -> void:
 	if label_count:
-		label_count.text = "%d / %d" % [current_items, total_items]
+		var displayed: int = maxi(0, current_items - _pending_item_arrivals)
+		label_count.text = "%d / %d" % [displayed, total_items]
+
+func play_item_collect_effect(start_screen_pos: Vector2, texture: Texture2D = null) -> void:
+	var root_control: Control = get_node_or_null("RootControl") as Control
+	if not root_control or not item_icon:
+		return
+
+	_pending_item_arrivals += 1
+
+	var flying := TextureRect.new()
+	flying.texture = texture if texture != null else item_icon.texture
+	flying.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	flying.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	flying.size = Vector2(maxf(12.0, item_icon.size.x), maxf(12.0, item_icon.size.y))
+	flying.pivot_offset = flying.size * 0.5
+	flying.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	flying.z_index = 20
+	root_control.add_child(flying)
+
+	var p0: Vector2 = start_screen_pos - flying.size * 0.5
+	var p2: Vector2 = item_icon.get_global_rect().get_center() - flying.size * 0.5
+	var p1: Vector2 = p0.lerp(p2, 0.45) + Vector2(0.0, -18.0)
+	flying.position = p0
+	flying.scale = Vector2(1.2, 1.2)
+
+	var tween: Tween = flying.create_tween()
+	tween.set_parallel(true)
+	tween.tween_method(func(t: float) -> void:
+		if not is_instance_valid(flying):
+			return
+		var q0: Vector2 = p0.lerp(p1, t)
+		var q1: Vector2 = p1.lerp(p2, t)
+		flying.position = q0.lerp(q1, t)
+	, 0.0, 1.0, 0.38).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN_OUT)
+	tween.tween_property(flying, "scale", Vector2(0.95, 0.95), 0.38).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+	tween.chain().tween_callback(func() -> void:
+		if is_instance_valid(flying):
+			flying.queue_free()
+		_pending_item_arrivals = maxi(0, _pending_item_arrivals - 1)
+		_update_display()
+		_pulse_item_icon()
+	)
+
+func _pulse_item_icon() -> void:
+	if not item_icon:
+		return
+	item_icon.pivot_offset = item_icon.size * 0.5
+	if _item_pulse_tween and _item_pulse_tween.is_valid():
+		_item_pulse_tween.kill()
+	item_icon.scale = Vector2.ONE
+	item_icon.modulate = Color.WHITE
+
+	var default_label_color := Color(0.12, 0.10, 0.08)
+	var flash_yellow := Color(1.0, 0.85, 0.10)
+
+	# Overlay aditivo amarelo sobre o ícone para destacar o brilho mesmo em gl_compatibility
+	var old_overlay: Node = item_icon.get_node_or_null("FlashOverlay")
+	if old_overlay:
+		old_overlay.queue_free()
+	var flash_overlay := TextureRect.new()
+	flash_overlay.name = "FlashOverlay"
+	flash_overlay.texture = item_icon.texture
+	flash_overlay.stretch_mode = item_icon.stretch_mode
+	flash_overlay.set_anchors_preset(Control.PRESET_FULL_RECT)
+	flash_overlay.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var add_mat := CanvasItemMaterial.new()
+	add_mat.blend_mode = CanvasItemMaterial.BLEND_MODE_ADD
+	flash_overlay.material = add_mat
+	flash_overlay.modulate = Color(1.0, 0.92, 0.20, 0.95)
+	item_icon.add_child(flash_overlay)
+
+	_item_pulse_tween = create_tween()
+	_item_pulse_tween.set_parallel(true)
+	_item_pulse_tween.tween_property(item_icon, "scale", Vector2(1.42, 1.42), 0.10).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	if label_count:
+		_item_pulse_tween.tween_method(func(c: Color) -> void:
+			label_count.add_theme_color_override("font_color", c)
+		, default_label_color, flash_yellow, 0.10)
+	_item_pulse_tween.chain().set_parallel(true)
+	_item_pulse_tween.tween_property(item_icon, "scale", Vector2.ONE, 0.22).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	_item_pulse_tween.tween_property(flash_overlay, "modulate:a", 0.0, 0.22).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	if label_count:
+		_item_pulse_tween.tween_method(func(c: Color) -> void:
+			label_count.add_theme_color_override("font_color", c)
+		, flash_yellow, default_label_color, 0.22)
+	_item_pulse_tween.chain().tween_callback(func() -> void:
+		if is_instance_valid(flash_overlay):
+			flash_overlay.queue_free()
+	)
 
 func _on_level_items_updated(collected: int, total: int) -> void:
 	set_items_count(collected, total)

@@ -28,8 +28,13 @@ func _ready() -> void:
 	collision_layer = 16 # Layer 5: hazards
 	collision_mask = 1   # Layer 1: world (floor, walls)
 	
-	if hitbox and not hitbox.body_entered.is_connected(_on_hitbox_body_entered):
-		hitbox.body_entered.connect(_on_hitbox_body_entered)
+	# Hitbox só é ativada quando a garrafa toca o chão e começa a rolar
+	if hitbox:
+		hitbox.monitoring = false
+		if not hitbox.body_entered.is_connected(_on_hitbox_body_entered):
+			hitbox.body_entered.connect(_on_hitbox_body_entered)
+	if hitbox_collision:
+		hitbox_collision.disabled = true
 
 func _physics_process(delta: float) -> void:
 	if current_state == BottleState.BREAKING:
@@ -44,6 +49,10 @@ func _physics_process(delta: float) -> void:
 			if is_on_floor():
 				current_state = BottleState.ROLLING
 				velocity.y = 0.0
+				if hitbox:
+					hitbox.monitoring = true
+				if hitbox_collision:
+					hitbox_collision.disabled = false
 				
 		BottleState.ROLLING:
 			if not is_on_floor():
@@ -65,7 +74,7 @@ func _physics_process(delta: float) -> void:
 					break_bottle()
 
 func _on_hitbox_body_entered(body: Node2D) -> void:
-	if current_state == BottleState.BREAKING:
+	if current_state != BottleState.ROLLING:
 		return
 	# Garrafa parada não dá dano
 	if velocity.length() < 25.0:
