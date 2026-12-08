@@ -37,42 +37,14 @@ func _ready() -> void:
 	_setup_tutorial_popup()
 	_setup_player_hud()
 	_setup_items_hud()
-	_setup_water_warning()
+	_setup_dica_tutorial()
 	_setup_crate_link()
 	_setup_pote_flor()
 	_setup_bottle_spawner()
 	_setup_exit_window()
 	_setup_window_light_pulse()
-
-func _setup_water_warning() -> void:
-	if not has_node("DicaTutorial"):
-		dica_tutorial = DicaTutorialClass.new()
-		dica_tutorial.name = "DicaTutorial"
-		add_child(dica_tutorial)
-	else:
-		dica_tutorial = get_node("DicaTutorial") as DicaTutorial
-	if dica_tutorial:
-		dica_tutorial.mostrar_dica("Cuidado! A água no chão causa dano!", KEY_NONE, 4.5)
-
-func _setup_pote_flor() -> void:
-	var pote: Node = get_node_or_null("PoteFlor")
-	if not pote:
-		pote = get_node_or_null("Environment/PoteFlor")
-	if not pote or not (pote is StaticBody2D):
-		return
-	if pote.get_script() != PoteFlorScript:
-		pote.set_script(PoteFlorScript)
-		if pote.has_method("_ready"):
-			pote._ready()
-	var pote_body: StaticBody2D = pote as StaticBody2D
-	if "requires_left_side" in pote_body:
-		pote_body.requires_left_side = false
-	if "requires_right_side" in pote_body:
-		pote_body.requires_right_side = true
-	if "fall_target_offset" in pote_body:
-		pote_body.fall_target_offset = Vector2(-28.0, maxf(20.0, 172.0 - pote_body.global_position.y))
-	if "reward_landing_offset" in pote_body:
-		pote_body.reward_landing_offset = Vector2(16.0, -4.0)
+	
+	_iniciar_avisos_fase()
 
 func _setup_tutorial_popup() -> void:
 	if not has_node("TutorialPopup"):
@@ -80,6 +52,26 @@ func _setup_tutorial_popup() -> void:
 		popup.name = "TutorialPopup"
 		add_child(popup)
 		popup.call_deferred("_hide_tutorial")
+
+func _setup_dica_tutorial() -> void:
+	if not has_node("DicaTutorial"):
+		dica_tutorial = DicaTutorialClass.new()
+		dica_tutorial.name = "DicaTutorial"
+		add_child(dica_tutorial)
+	else:
+		dica_tutorial = get_node("DicaTutorial") as DicaTutorial
+
+func _iniciar_avisos_fase() -> void:
+	if not dica_tutorial:
+		return
+	
+	# 1. Mostra o checkpoint por 2.5 segundos
+	dica_tutorial.mostrar_dica("Novo checkpoint", KEY_NONE)
+	await get_tree().create_timer(2.5).timeout
+	
+	# 2. Depois mostra o aviso da água por 4.5 segundos
+	if is_instance_valid(dica_tutorial) and not _completed:
+		dica_tutorial.mostrar_dica("Cuidado! A água no chão machuca!", KEY_NONE, 4.5)
 
 func _setup_player_hud() -> void:
 	if not has_node("PlayerHUD"):
@@ -122,6 +114,26 @@ func _setup_crate_link() -> void:
 			caixa1.break_on_land = true
 		if "reveal_item" in caixa1 and hidden_item:
 			caixa1.reveal_item = hidden_item
+
+func _setup_pote_flor() -> void:
+	var pote: Node = get_node_or_null("PoteFlor")
+	if not pote:
+		pote = get_node_or_null("Environment/PoteFlor")
+	if not pote or not (pote is StaticBody2D):
+		return
+	if pote.get_script() != PoteFlorScript:
+		pote.set_script(PoteFlorScript)
+		if pote.has_method("_ready"):
+			pote._ready()
+	var pote_body: StaticBody2D = pote as StaticBody2D
+	if "requires_left_side" in pote_body:
+		pote_body.requires_left_side = false
+	if "requires_right_side" in pote_body:
+		pote_body.requires_right_side = true
+	if "fall_target_offset" in pote_body:
+		pote_body.fall_target_offset = Vector2(-28.0, maxf(20.0, 172.0 - pote_body.global_position.y))
+	if "reward_landing_offset" in pote_body:
+		pote_body.reward_landing_offset = Vector2(16.0, -4.0)
 
 func _setup_bottle_spawner() -> void:
 	_shelf_bottle_positions.clear()
