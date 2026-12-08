@@ -9,6 +9,33 @@ const SOM_PERDE_VIDA = preload("res://assets/sounds/lose_life.mp3")
 const SAVE_PATH: String = "user://savegame.cfg"
 const PROFILE_PATH: String = "user://profile.cfg"
 
+const CAJU_SKINS: Array[Dictionary] = [
+	{
+		"id": "default",
+		"name": "Caju Clássico",
+		"price": 0,
+		"suffix": "",
+		"preview_texture": "res://assets/art/characters/caju/caju_idle.png",
+		"portrait_texture": "res://assets/art/ui/personagem_caju.png",
+	},
+	{
+		"id": "flor",
+		"name": "Caju Flor",
+		"price": 10,
+		"suffix": "_flor",
+		"preview_texture": "res://assets/art/characters/caju/caju_idle_flor.png",
+		"portrait_texture": "res://assets/art/ui/personagem_caju_flor.png",
+	},
+	{
+		"id": "terno",
+		"name": "Caju Terno",
+		"price": 15,
+		"suffix": "_terno",
+		"preview_texture": "res://assets/art/characters/caju/caju_idle_terno.png",
+		"portrait_texture": "res://assets/art/ui/personagem_caju_terno.png",
+	},
+]
+
 var cena_para_reiniciar: String = ""
 var active_player: CharacterBody2D = null
 var players: Array[CharacterBody2D] = []
@@ -16,6 +43,8 @@ var collected_bottles: int = 0
 var coins: int = 0
 var checkpoint_coins: int = 0
 var global_coins: int = 0
+var owned_skins: Array[String] = ["default"]
+var equipped_skin: String = "default"
 var _last_registered_scene: String = ""
 var score: int = 0
 var level_total_items: int = 0
@@ -35,18 +64,31 @@ func _ready() -> void:
 		if not bus.item_collected.is_connected(_on_item_collected):
 			bus.item_collected.connect(_on_item_collected)
 
-# ==================== Perfil Global (Moedas para Loja) ====================
+# ==================== Perfil Global (Moedas & Skins) ====================
 
 func load_profile() -> void:
+	owned_skins = ["default"]
+	equipped_skin = "default"
 	var cfg := ConfigFile.new()
 	if cfg.load(PROFILE_PATH) == OK:
 		global_coins = maxi(0, int(cfg.get_value("profile", "global_coins", 0)))
+		var saved_owned = cfg.get_value("profile", "owned_skins", ["default"])
+		if saved_owned is Array:
+			for s in saved_owned:
+				var sid: String = str(s)
+				if sid != "" and not owned_skins.has(sid) and not get_skin_data(sid).is_empty():
+					owned_skins.append(sid)
+		var saved_equipped: String = str(cfg.get_value("profile", "equipped_skin", "default"))
+		if owned_skins.has(saved_equipped):
+			equipped_skin = saved_equipped
 	else:
 		global_coins = 0
 
 func save_profile() -> void:
 	var cfg := ConfigFile.new()
 	cfg.set_value("profile", "global_coins", global_coins)
+	cfg.set_value("profile", "owned_skins", owned_skins)
+	cfg.set_value("profile", "equipped_skin", equipped_skin)
 	cfg.save(PROFILE_PATH)
 
 ## Transfere as moedas acumuladas na run atual para o saldo global persistente.
@@ -62,7 +104,7 @@ func bank_run_coins_to_global() -> int:
 		EventBus.global_coins_updated.emit(global_coins)
 	return banked
 
-## Gasta moedas globais (utilitário para a futura loja do menu).
+## Gasta moedas globais (utilitário para a loja do menu).
 func spend_global_coins(amount: int) -> bool:
 	if amount <= 0 or global_coins < amount:
 		return false
@@ -71,6 +113,99 @@ func spend_global_coins(amount: int) -> bool:
 	if has_node("/root/EventBus"):
 		EventBus.global_coins_updated.emit(global_coins)
 	return true
+
+func get_skin_data(skin_id: String) -> Dictionary:
+	for skin in CAJU_SKINS:
+		if skin.get("id", "") == skin_id:
+			return skin
+	return {}
+
+func is_skin_owned(skin_id: String) -> bool:
+	return owned_skins.has(skin_id)
+
+func buy_skin(skin_id: String) -> bool:
+	var skin: Dictionary = get_skin_data(skin_id)
+	if skin.is_empty():
+		return false
+	if is_skin_owned(skin_id):
+		return equip_skin(skin_id)
+	var price: int = int(skin.get("price", 0))
+	if price > 0 and not spend_global_coins(price):
+		return false
+	owned_skins.append(skin_id)
+	equipped_skin = skin_id
+	save_profile()
+	if has_node("/root/EventBus"):
+		EventBus.skin_changed.emit(equipped_skin)
+	return true
+
+func equip_skin(skin_id: String) -> bool:
+	if not is_skin_owned(skin_id):
+		return false
+	equipped_skin = skin_id
+	save_profile()
+	if has_node("/root/EventBus"):
+		EventBus.skin_changed.emit(equipped_skin)
+	return true
+
+func _resolve_skin_texture(base_texture: Texture2D, suffix: String) -> Texture2D:
+	if not base_texture or suffix == "":
+		return base_texture
+	var path: String = base_texture.resource_path
+	if path == "" or not path.ends_with(".png"):
+		return base_texture
+	var suffixed_path: String = path.substr(0, path.length() - 4) + suffix + ".png"
+	if ResourceLoader.exists(suffixed_path):
+		var loaded: Resource = load(suffixed_path)
+		if loaded is Texture2D:
+			return loaded as Texture2D
+	return base_texture
+
+func build_caju_sprite_frames(base_frames: SpriteFrames, skin_id: String = "") -> SpriteFrames:
+	if not base_frames:
+		return null
+	var target_id: String = skin_id if skin_id != "" else equipped_skin
+	var skin: Dictionary = get_skin_data(target_id)
+	var suffix: String = str(skin.get("suffix", ""))
+	if suffix == "":
+		return base_frames
+
+	var custom_frames := SpriteFrames.new()
+	if custom_frames.has_animation(&"default"):
+		custom_frames.remove_animation(&"default")
+
+	for anim_name in base_frames.get_animation_names():
+		custom_frames.add_animation(anim_name)
+		custom_frames.set_animation_loop(anim_name, base_frames.get_animation_loop(anim_name))
+		custom_frames.set_animation_speed(anim_name, base_frames.get_animation_speed(anim_name))
+		var frame_count: int = base_frames.get_frame_count(anim_name)
+		for i in range(frame_count):
+			var tex: Texture2D = base_frames.get_frame_texture(anim_name, i)
+			var dur: float = base_frames.get_frame_duration(anim_name, i)
+			var new_tex: Texture2D = tex
+			if tex is AtlasTexture:
+				var src_atlas: AtlasTexture = tex as AtlasTexture
+				var dst_atlas := AtlasTexture.new()
+				dst_atlas.atlas = _resolve_skin_texture(src_atlas.atlas, suffix)
+				dst_atlas.region = src_atlas.region
+				dst_atlas.margin = src_atlas.margin
+				dst_atlas.filter_clip = src_atlas.filter_clip
+				new_tex = dst_atlas
+			else:
+				new_tex = _resolve_skin_texture(tex, suffix)
+			custom_frames.add_frame(anim_name, new_tex, dur)
+
+	return custom_frames
+
+func get_caju_portrait_texture(skin_id: String = "") -> Texture2D:
+	var target_id: String = skin_id if skin_id != "" else equipped_skin
+	var skin: Dictionary = get_skin_data(target_id)
+	var portrait_path: String = str(skin.get("portrait_texture", ""))
+	if portrait_path != "" and ResourceLoader.exists(portrait_path):
+		var loaded: Resource = load(portrait_path)
+		if loaded is Texture2D:
+			return loaded as Texture2D
+	return preload("res://assets/art/ui/personagem_caju.png")
 
 # ==================== Sistema de Save / Load ====================
 
@@ -299,15 +434,9 @@ func _deferred_change_or_reload_scene(current_scene_path: String) -> void:
 		return
 		
 	# Define qual checkpoint será carregado quando o jogador reiniciar após Game Over
-	if "home_1" in current_scene_path:
-		print("GameManager: Morte na Casa 1. Checkpoint -> home_1.tscn")
+	if "home" in current_scene_path:
+		print("GameManager: Morte na Casa detectada. Checkpoint -> home_1.tscn")
 		cena_para_reiniciar = "res://src/levels/home/home_1.tscn"
-	elif "home_2" in current_scene_path:
-		print("GameManager: Morte na Casa 2. Checkpoint -> home_2.tscn")
-		cena_para_reiniciar = "res://src/levels/home/home_2.tscn"
-	elif "home_3" in current_scene_path:
-		print("GameManager: Morte na Casa 3. Checkpoint -> home_3.tscn")
-		cena_para_reiniciar = "res://src/levels/home/home_3.tscn"
 	elif "telhado" in current_scene_path or "roof" in current_scene_path:
 		print("GameManager: Morte no telhado detectada. Checkpoint -> roof_1.tscn")
 		cena_para_reiniciar = "res://src/levels/telhado/roof_1.tscn"
