@@ -114,6 +114,7 @@ position = Vector2(510, 127)
 collision_mask = 0
 
 [node name="Sprite2D" type="Sprite2D" parent="Environment/Armario2" unique_id=1101894391]
+position = Vector2(0, 1)
 texture = ExtResource("4_oivcu")
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="Environment/Armario2" unique_id=1265762589]
@@ -206,8 +207,8 @@ position = Vector2(289, 178)
 collision_mask = 0
 
 [node name="Sprite2D" type="Sprite2D" parent="Environment/Floor" unique_id=81246088]
-position = Vector2(43.500015, 0)
-scale = Vector2(2.021875, 1)
+position = Vector2(100.50002, 0)
+scale = Vector2(2.484375, 1)
 texture = ExtResource("3_ev24y")
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="Environment/Floor" unique_id=381933768]
