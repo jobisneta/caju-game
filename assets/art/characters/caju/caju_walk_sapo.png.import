@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://c3np1caqp48px"
-path="res://.godot/imported/caju_walk_caju.png-2abe2d5e1709807d8ce7c052d9f02cd8.ctex"
+uid="uid://bvpsbsydk47k6"
+path="res://.godot/imported/caju_walk_sapo.png-ee7df66f397a4d3e3b52d45e45f18505.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/art/characters/caju/caju_walk_caju.png"
-dest_files=["res://.godot/imported/caju_walk_caju.png-2abe2d5e1709807d8ce7c052d9f02cd8.ctex"]
+source_file="res://assets/art/characters/caju/caju_walk_sapo.png"
+dest_files=["res://.godot/imported/caju_walk_sapo.png-ee7df66f397a4d3e3b52d45e45f18505.ctex"]
 
 [params]
 

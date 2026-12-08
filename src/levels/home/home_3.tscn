@@ -185,14 +185,15 @@ position = Vector2(331, 52)
 position = Vector2(422, 91)
 
 [node name="Sprite2D" type="Sprite2D" parent="Preteleira" unique_id=1911261948]
+position = Vector2(-14, 0)
 texture = ExtResource("7_adq47")
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="Preteleira" unique_id=1948437432]
-position = Vector2(0, -14)
+position = Vector2(-14, -14)
 shape = SubResource("RectangleShape2D_vjuni")
 
 [node name="Preteleira2" type="StaticBody2D" parent="." unique_id=1655211818]
-position = Vector2(422, 139)
+position = Vector2(447, 139)
 
 [node name="Sprite2D" type="Sprite2D" parent="Preteleira2" unique_id=151130246]
 texture = ExtResource("7_adq47")
@@ -207,11 +208,12 @@ collision_layer = 513
 script = ExtResource("19_tvgd")
 
 [node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="TV" unique_id=1979355709]
+position = Vector2(23, 0)
 scale = Vector2(0.8, 0.8)
 sprite_frames = SubResource("SpriteFrames_vjuni")
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="TV" unique_id=1194869759]
-position = Vector2(0, -1)
+position = Vector2(23, -1)
 shape = SubResource("RectangleShape2D_03tts")
 
 [node name="Cadeira2" type="StaticBody2D" parent="." unique_id=1314617464]

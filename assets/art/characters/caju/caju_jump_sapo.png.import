@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://srbeipvhrrys"
-path="res://.godot/imported/caju_idle_caju.png-3c6b7e161ffdc30b8d47b397dedd4954.ctex"
+uid="uid://ufv05m58q4c6"
+path="res://.godot/imported/caju_jump_sapo.png-734bb6ce53f04628f6dd62db8a937ea6.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/art/characters/caju/caju_idle_caju.png"
-dest_files=["res://.godot/imported/caju_idle_caju.png-3c6b7e161ffdc30b8d47b397dedd4954.ctex"]
+source_file="res://assets/art/characters/caju/caju_jump_sapo.png"
+dest_files=["res://.godot/imported/caju_jump_sapo.png-734bb6ce53f04628f6dd62db8a937ea6.ctex"]
 
 [params]
 

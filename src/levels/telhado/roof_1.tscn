@@ -89,6 +89,9 @@ size = Vector2(316, 2)
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_464tc"]
 size = Vector2(127, 2)
 
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_eigxy"]
+size = Vector2(11, 25)
+
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_ty5dn"]
 size = Vector2(59, 90)
 
@@ -455,6 +458,10 @@ shape = SubResource("RectangleShape2D_25nce")
 [node name="CollisionShape2D7" type="CollisionShape2D" parent="predio/StaticBody2D" unique_id=741271903]
 position = Vector2(94.5, -137)
 shape = SubResource("RectangleShape2D_464tc")
+
+[node name="CollisionShape2D8" type="CollisionShape2D" parent="predio/StaticBody2D" unique_id=444297013]
+position = Vector2(162.5, -27.5)
+shape = SubResource("RectangleShape2D_eigxy")
 
 [node name="Coin2" parent="." unique_id=2124297697 instance=ExtResource("20_51743")]
 position = Vector2(44, 186)
