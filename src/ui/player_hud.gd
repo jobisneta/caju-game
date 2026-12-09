@@ -50,8 +50,8 @@ func _ready() -> void:
 		set_health(max_health)
 		set_coins(0)
 
-func _process(delta: float) -> void:
-	_update_distance_warning(delta)
+#func _process(delta: float) -> void:
+	#_update_distance_warning(delta)
 
 func _build_ui() -> void:
 	if get_node_or_null("HUDControl"):
