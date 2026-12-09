@@ -21,7 +21,7 @@ const CAJU_SKINS: Array[Dictionary] = [
 	{
 		"id": "flor",
 		"name": "Caju Flor",
-		"price": 8,
+		"price": 10,
 		"suffix": "_flor",
 		"preview_texture": "res://assets/art/characters/caju/caju_idle_flor.png",
 		"portrait_texture": "res://assets/art/ui/personagem_caju_flor.png",
@@ -29,26 +29,10 @@ const CAJU_SKINS: Array[Dictionary] = [
 	{
 		"id": "terno",
 		"name": "Caju Terno",
-		"price": 12,
+		"price": 15,
 		"suffix": "_terno",
 		"preview_texture": "res://assets/art/characters/caju/caju_idle_terno.png",
 		"portrait_texture": "res://assets/art/ui/personagem_caju_terno.png",
-	},
-	{
-		"id": "caju",
-		"name": "Caju Caju",
-		"price": 12,
-		"suffix": "_caju",
-		"preview_texture": "res://assets/art/characters/caju/caju_idle_caju.png",
-		"portrait_texture": "res://assets/art/ui/personagem_caju_caju.png",
-	},
-	{
-		"id": "sapo",
-		"name": "Caju Sapo",
-		"price": 12,
-		"suffix": "_sapo",
-		"preview_texture": "res://assets/art/characters/caju/caju_idle_sapo.png",
-		"portrait_texture": "res://assets/art/ui/personagem_caju_sapo.png",
 	},
 ]
 
@@ -130,23 +114,6 @@ func spend_global_coins(amount: int) -> bool:
 		EventBus.global_coins_updated.emit(global_coins)
 	return true
 
-## Adiciona moedas globais diretamente (usado pelo atalho secreto da loja).
-func add_global_coins(amount: int) -> void:
-	if amount <= 0:
-		return
-	global_coins += amount
-	save_profile()
-	if has_node("/root/EventBus"):
-		EventBus.global_coins_updated.emit(global_coins)
-
-## Reseta todas as skins compradas, mantendo apenas a clássica equipada.
-func reset_skins() -> void:
-	owned_skins = ["default"]
-	equipped_skin = "default"
-	save_profile()
-	if has_node("/root/EventBus"):
-		EventBus.skin_changed.emit(equipped_skin)
-
 func get_skin_data(skin_id: String) -> Dictionary:
 	for skin in CAJU_SKINS:
 		if skin.get("id", "") == skin_id:
@@ -219,18 +186,10 @@ func build_caju_sprite_frames(base_frames: SpriteFrames, skin_id: String = "") -
 			if tex is AtlasTexture:
 				var src_atlas: AtlasTexture = tex as AtlasTexture
 				var dst_atlas := AtlasTexture.new()
-				var resolved_tex: Texture2D = _resolve_skin_texture(src_atlas.atlas, suffix)
-				dst_atlas.atlas = resolved_tex
+				dst_atlas.atlas = _resolve_skin_texture(src_atlas.atlas, suffix)
 				dst_atlas.region = src_atlas.region
 				dst_atlas.margin = src_atlas.margin
 				dst_atlas.filter_clip = src_atlas.filter_clip
-				# Ajusta automaticamente a altura do frame se a spritesheet da skin tiver altura diferente (ex: 32x34 em caju_walk_sapo.png)
-				if resolved_tex and src_atlas.atlas and resolved_tex.get_height() != src_atlas.atlas.get_height() and src_atlas.region.size.y > 0.0:
-					var total_rows: int = maxi(1, int(round(float(src_atlas.atlas.get_height()) / src_atlas.region.size.y)))
-					var row_index: int = int(round(src_atlas.region.position.y / src_atlas.region.size.y))
-					var new_frame_h: float = float(resolved_tex.get_height()) / float(total_rows)
-					var new_frame_w: float = float(resolved_tex.get_width()) if src_atlas.region.size.x >= float(src_atlas.atlas.get_width()) else src_atlas.region.size.x
-					dst_atlas.region = Rect2(src_atlas.region.position.x, float(row_index) * new_frame_h, new_frame_w, new_frame_h)
 				new_tex = dst_atlas
 			else:
 				new_tex = _resolve_skin_texture(tex, suffix)
@@ -334,7 +293,9 @@ func clear_players() -> void:
 	players.clear()
 	active_player = null
 
-func _is_checkpoint_scene(_scene_path: String) -> bool:
+func _is_checkpoint_scene(scene_path: String) -> bool:
+	if "home_2" in scene_path or "home_3" in scene_path:
+		return false
 	return true
 
 func register_player(player: CharacterBody2D) -> void:
@@ -372,24 +333,13 @@ func switch_player() -> void:
 	if current_index == -1:
 		current_index = 0
 	var next_index: int = (current_index + 1) % players.size()
-
-	var prev_cam_pos: Vector2 = Vector2.ZERO
-	var has_prev_cam: bool = false
-	if is_instance_valid(active_player):
-		if "camera" in active_player and is_instance_valid(active_player.camera):
-			prev_cam_pos = active_player.camera.get_screen_center_position()
-			has_prev_cam = true
-		else:
-			prev_cam_pos = active_player.global_position
-			has_prev_cam = true
-		if active_player.has_method("make_inactive"):
-			active_player.make_inactive()
+	
+	if is_instance_valid(active_player) and active_player.has_method("make_inactive"):
+		active_player.make_inactive()
 		
 	active_player = players[next_index]
 	if is_instance_valid(active_player) and active_player.has_method("make_active"):
 		active_player.make_active()
-		if has_prev_cam and active_player.has_method("glide_camera_from"):
-			active_player.glide_camera_from(prev_cam_pos)
 		
 	if has_node("/root/EventBus"):
 		EventBus.player_swapped.emit(active_player)
@@ -484,9 +434,12 @@ func _deferred_change_or_reload_scene(current_scene_path: String) -> void:
 		return
 		
 	# Define qual checkpoint será carregado quando o jogador reiniciar após Game Over
-	if "home" in current_scene_path:
-		print("GameManager: Morte na Casa detectada. Checkpoint -> ", current_scene_path)
-		cena_para_reiniciar = current_scene_path
+	if "home_1" in current_scene_path:
+		cena_para_reiniciar = "res://src/levels/home/home_1.tscn"
+	elif "home_2" in current_scene_path:
+		cena_para_reiniciar = "res://src/levels/home/home_2.tscn"
+	elif "home_3" in current_scene_path:
+		cena_para_reiniciar = "res://src/levels/home/home_3.tscn"
 	elif "telhado" in current_scene_path or "roof" in current_scene_path:
 		print("GameManager: Morte no telhado detectada. Checkpoint -> roof_1.tscn")
 		cena_para_reiniciar = "res://src/levels/telhado/roof_1.tscn"

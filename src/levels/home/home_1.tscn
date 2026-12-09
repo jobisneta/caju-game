@@ -1,4 +1,4 @@
-[gd_scene format=3 uid="uid://vd3yerq666sm"]
+[gd_scene format=4 uid="uid://vd3yerq666sm"]
 
 [ext_resource type="Script" uid="uid://d1q3pib1yhxvi" path="res://src/levels/home/home_1.gd" id="1_cb6yw"]
 [ext_resource type="Texture2D" uid="uid://m3h5v0eis75c" path="res://assets/art/world/home/background.png" id="2_cn4pm"]
@@ -62,7 +62,7 @@ size = Vector2(36, 170)
 script = ExtResource("1_cb6yw")
 
 [node name="background" type="TileMapLayer" parent="." unique_id=109996418]
-tile_map_data = PackedByteArray(0, 0, 9, 0, 5, 0, 0, 0, 0, 0, 0, 0, 0, 0, 29, 0, 5, 0, 0, 0, 0, 0, 0, 0, 0, 0, 49, 0, 5, 0, 0, 0, 0, 0, 0, 0, 0, 0)
+tile_map_data = PackedByteArray("AAAJAAUAAAAAAAAAAAAdAAUAAAAAAAAAAAAxAAUAAAAAAAAAAAAZAPr/AAAAAAAAAAAFAPr/AAAAAAAAAAAtAPr/AAAAAAAAAAA=")
 tile_set = SubResource("TileSet_coyv1")
 
 [node name="Environment" type="Node2D" parent="." unique_id=30416676]
@@ -71,6 +71,7 @@ tile_set = SubResource("TileSet_coyv1")
 position = Vector2(270, -3)
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="Environment/Top" unique_id=213828763]
+position = Vector2(3, -18)
 shape = SubResource("WorldBoundaryShape2D_pi8jn")
 
 [node name="LeftWall" type="StaticBody2D" parent="Environment" unique_id=1359713772]
@@ -99,7 +100,7 @@ position = Vector2(0, -42.75)
 shape = SubResource("RectangleShape2D_25nce")
 
 [node name="Luminaria" type="StaticBody2D" parent="Environment" unique_id=131377667]
-position = Vector2(275, 32)
+position = Vector2(247, 32)
 collision_mask = 0
 
 [node name="Sprite2D" type="Sprite2D" parent="Environment/Luminaria" unique_id=1212227552]
@@ -114,32 +115,35 @@ position = Vector2(510, 127)
 collision_mask = 0
 
 [node name="Sprite2D" type="Sprite2D" parent="Environment/Armario2" unique_id=1101894391]
+position = Vector2(0, 3)
 texture = ExtResource("4_oivcu")
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="Environment/Armario2" unique_id=1265762589]
-position = Vector2(0, -43)
+position = Vector2(0, -40)
 shape = SubResource("RectangleShape2D_25nce")
 
 [node name="Prateleira2" type="StaticBody2D" parent="Environment" unique_id=757763054]
-position = Vector2(465, 53)
+position = Vector2(452, 47)
 collision_mask = 0
 
 [node name="Sprite2D" type="Sprite2D" parent="Environment/Prateleira2" unique_id=796283973]
+position = Vector2(0, 10)
 texture = ExtResource("6_r2xmp")
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="Environment/Prateleira2" unique_id=391213227]
-position = Vector2(0, -14)
+position = Vector2(0, -4)
 shape = SubResource("RectangleShape2D_dtg5i")
 
 [node name="CaixaPos1" type="StaticBody2D" parent="Environment" unique_id=906380743]
-position = Vector2(438, 21)
+position = Vector2(430, 21)
 script = ExtResource("11_crate")
 
 [node name="Sprite2D" type="Sprite2D" parent="Environment/CaixaPos1" unique_id=1376098431]
+position = Vector2(0, 4)
 texture = ExtResource("9_oivcu")
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="Environment/CaixaPos1" unique_id=4148401]
-position = Vector2(-0.5, -0.5)
+position = Vector2(-0.5, 3.5)
 shape = SubResource("RectangleShape2D_6ttax")
 
 [node name="SomCair" type="AudioStreamPlayer" parent="Environment/CaixaPos1" unique_id=1183337247]
@@ -147,14 +151,15 @@ stream = ExtResource("8_noxfy")
 volume_db = -5.0
 
 [node name="Prateleira" type="StaticBody2D" parent="Environment" unique_id=1807166561]
-position = Vector2(408, 115)
+position = Vector2(397, 115)
 collision_mask = 0
 
 [node name="Sprite2D" type="Sprite2D" parent="Environment/Prateleira" unique_id=715616713]
+position = Vector2(6, 0)
 texture = ExtResource("6_r2xmp")
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="Environment/Prateleira" unique_id=1763188950]
-position = Vector2(0, -14)
+position = Vector2(6, -14)
 shape = SubResource("RectangleShape2D_dtg5i")
 
 [node name="CaixaPos2" type="StaticBody2D" parent="Environment" unique_id=1720266748]
@@ -162,10 +167,11 @@ position = Vector2(395, 83)
 
 [node name="Sprite2D" type="Sprite2D" parent="Environment/CaixaPos2" unique_id=1470151717]
 visible = false
+position = Vector2(-14, 0)
 texture = ExtResource("9_oivcu")
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="Environment/CaixaPos2" unique_id=1788124113]
-position = Vector2(-0.5, -0.5)
+position = Vector2(-14.5, -0.5)
 shape = SubResource("RectangleShape2D_6ttax")
 disabled = true
 
@@ -202,12 +208,12 @@ position = Vector2(0, 2)
 shape = SubResource("RectangleShape2D_vjuni")
 
 [node name="Floor" type="StaticBody2D" parent="Environment" unique_id=113344785]
-position = Vector2(289, 178)
+position = Vector2(271, 178)
 collision_mask = 0
 
 [node name="Sprite2D" type="Sprite2D" parent="Environment/Floor" unique_id=81246088]
-position = Vector2(43.500015, 0)
-scale = Vector2(2.021875, 1)
+position = Vector2(64.500046, 0)
+scale = Vector2(2.153125, 1)
 texture = ExtResource("3_ev24y")
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="Environment/Floor" unique_id=381933768]

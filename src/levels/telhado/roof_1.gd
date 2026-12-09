@@ -285,7 +285,7 @@ func iniciar_dialogo_mae_kiki() -> void:
 	var falas: Array[Dictionary] = [
 		{
 			"personagem": "kiki",
-			"texto": "Esse espaço é longo demais... mesmo planando, eu não consigo atravessar."
+			"texto": "Esse espaço é longo demais... mesmo planando, é difícil atravessar."
 		},
 		{
 			"personagem": "kiki",
@@ -528,22 +528,44 @@ func _manter_camera_ativa(personagem: Node2D) -> void:
 
 
 func _on_area_mae_kiki_body_entered(body: Node2D) -> void:
-	if _dialogo_mae_iniciado or not body.is_in_group("player"):
+	if _dialogo_mae_iniciado or not is_instance_valid(body):
 		return
-	_dialogo_mae_iniciado = true
-	if has_node("AreaMaeKiki"):
-		$AreaMaeKiki.set_deferred("monitoring", false)
-	iniciar_dialogo_mae_kiki()
+
+	if body == kiki:
+		_dialogo_mae_iniciado = true
+		if has_node("AreaMaeKiki"):
+			$AreaMaeKiki.set_deferred("monitoring", false)
+		if _aviso_distancia_ativo:
+			_aviso_distancia_ativo = false
+		iniciar_dialogo_mae_kiki()
+
+	elif body == caju:
+		_ativar_aviso_amigo_area()
 
 
 func _on_detector_mae_kiki_body_shape_entered(_body_rid: RID, body: Node2D, _body_shape_index: int, _local_shape_index: int) -> void:
-	if _dialogo_mae_iniciado:
-		return
-	if body != caju and body != kiki and not body.is_in_group("player"):
+	if _dialogo_mae_iniciado or not is_instance_valid(body):
 		return
 
-	_dialogo_mae_iniciado = true
-	iniciar_dialogo_mae_kiki()
+	if body == kiki:
+		_dialogo_mae_iniciado = true
+		if _aviso_distancia_ativo:
+			_aviso_distancia_ativo = false
+		iniciar_dialogo_mae_kiki()
+
+	elif body == caju:
+		_ativar_aviso_amigo_area()
+
+
+func _ativar_aviso_amigo_area() -> void:
+	if _aviso_distancia_ativo:
+		return
+	_aviso_distancia_ativo = true
+	if is_instance_valid(caju) and is_instance_valid(kiki):
+		var dist_atual: float = absf(caju.global_position.x - kiki.global_position.x)
+		_distancia_max_permitida = dist_atual + pixels_apos_aviso
+	if _dica_tutorial:
+		_dica_tutorial.mostrar_dica("Ei, não deixe seu amigo para trás!", KEY_NONE)
 
 
 func iniciar_dialogo_kiki() -> void:
