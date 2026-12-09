@@ -27,13 +27,21 @@ const CAJU_SKINS: Array[Dictionary] = [
 		"portrait_texture": "res://assets/art/ui/personagem_caju_flor.png",
 	},
 	{
+		"id": "sapo",
+		"name": "Caju Sapo",
+		"price": 10,
+		"suffix": "_sapo",
+		"preview_texture": "res://assets/art/characters/caju/caju_idle_sapo.png",
+		"portrait_texture": "res://assets/art/ui/personagem_caju_sapo.png",
+	},
+	{
 		"id": "terno",
 		"name": "Caju Terno",
 		"price": 15,
 		"suffix": "_terno",
 		"preview_texture": "res://assets/art/characters/caju/caju_idle_terno.png",
 		"portrait_texture": "res://assets/art/ui/personagem_caju_terno.png",
-	},
+	}
 ]
 
 var cena_para_reiniciar: String = ""
