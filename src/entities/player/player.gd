@@ -467,6 +467,8 @@ func _update_animation() -> void:
 		else:
 			anim.play("jump")
 
+var _camera_glide_tween: Tween = null
+
 func make_active() -> void:
 	is_active = true
 	if camera:
@@ -476,13 +478,33 @@ func make_active() -> void:
 		get_node("/root/GameManager").active_player = self
 	activated.emit()
 
+func glide_camera_from(from_world_pos: Vector2) -> void:
+	if not camera or not is_inside_tree():
+		return
+	if _camera_glide_tween and _camera_glide_tween.is_valid():
+		_camera_glide_tween.kill()
+	camera.offset = Vector2.ZERO
+	camera.force_update_scroll()
+	var target_world_pos: Vector2 = camera.get_screen_center_position()
+	var delta_vec: Vector2 = from_world_pos - target_world_pos
+	if delta_vec.length() < 4.0:
+		return
+	camera.offset = delta_vec
+	camera.reset_smoothing()
+	var duration: float = clampf(delta_vec.length() / 460.0, 0.25, 0.60)
+	_camera_glide_tween = create_tween()
+	_camera_glide_tween.tween_property(camera, "offset", Vector2.ZERO, duration).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+
 func make_inactive() -> void:
 	is_active = false
 	_is_interacting = false
 	_is_digging = false
+	if _camera_glide_tween and _camera_glide_tween.is_valid():
+		_camera_glide_tween.kill()
 	if som_cavando and som_cavando.playing:
 		som_cavando.stop()
 	if camera:
+		camera.offset = Vector2.ZERO
 		camera.enabled = false
 	if interact_indicator:
 		interact_indicator.visible = false

@@ -84,6 +84,7 @@ func _ready() -> void:
 
 	_setup_tutorial_popup()
 	_setup_player_hud()
+	_setup_falling_leaves()
 	_dica_tutorial = DicaTutorialClass.new()
 	add_child(_dica_tutorial)
 	_setup_dialogo()
@@ -106,6 +107,84 @@ func _ready() -> void:
 	iniciar_dialogo_inicial()
 	
 	_setup_detector_kiki()
+
+var _folhas_fundo: CPUParticles2D = null
+var _folhas_frente: CPUParticles2D = null
+
+func _setup_falling_leaves() -> void:
+	if has_node("FolhasFundo"):
+		return
+
+	# Pequena folha em pixel art (4x3)
+	var img := Image.create(4, 3, false, Image.FORMAT_RGBA8)
+	img.fill(Color(0, 0, 0, 0))
+	var leaf_dark := Color(0.10, 0.16, 0.13, 0.92)
+	var leaf_mid := Color(0.17, 0.26, 0.20, 0.92)
+	img.set_pixel(1, 0, leaf_mid)
+	img.set_pixel(2, 0, leaf_dark)
+	img.set_pixel(0, 1, leaf_dark)
+	img.set_pixel(1, 1, leaf_mid)
+	img.set_pixel(2, 1, leaf_dark)
+	img.set_pixel(3, 1, leaf_dark)
+	img.set_pixel(1, 2, leaf_dark)
+	img.set_pixel(2, 2, leaf_dark)
+	var leaf_tex := ImageTexture.create_from_image(img)
+
+	# Camada do fundo (atrás dos personagens e plataformas, menores e mais lentas)
+	_folhas_fundo = _create_leaf_emitter("FolhasFundo", leaf_tex, -1, 10, 0.75, 1.05, 10.0, 18.0, 0.65)
+	add_child(_folhas_fundo)
+
+	# Camada da frente (na frente dos personagens, ligeiramente maiores e mais rápidas)
+	_folhas_frente = _create_leaf_emitter("FolhasFrente", leaf_tex, 8, 8, 1.05, 1.45, 16.0, 28.0, 0.88)
+	add_child(_folhas_frente)
+
+	_update_leaf_emitters_position()
+
+func _create_leaf_emitter(node_name: String, tex: Texture2D, z_idx: int, amount: int, min_scale: float, max_scale: float, min_vel: float, max_vel: float, max_alpha: float) -> CPUParticles2D:
+	var leaves := CPUParticles2D.new()
+	leaves.name = node_name
+	leaves.texture = tex
+	leaves.z_index = z_idx
+	leaves.local_coords = false
+	leaves.amount = amount
+	leaves.lifetime = 7.0
+	leaves.preprocess = 5.5
+	leaves.emission_shape = CPUParticles2D.EMISSION_SHAPE_RECTANGLE
+	leaves.emission_rect_extents = Vector2(220.0, 8.0)
+	leaves.direction = Vector2(-0.55, 1.0)
+	leaves.spread = 22.0
+	leaves.gravity = Vector2(-5.0, 11.0)
+	leaves.initial_velocity_min = min_vel
+	leaves.initial_velocity_max = max_vel
+	leaves.angular_velocity_min = -85.0
+	leaves.angular_velocity_max = 85.0
+	leaves.scale_amount_min = min_scale
+	leaves.scale_amount_max = max_scale
+
+	var mat := CanvasItemMaterial.new()
+	mat.light_mode = CanvasItemMaterial.LIGHT_MODE_UNSHADED
+	leaves.material = mat
+
+	var grad := Gradient.new()
+	grad.add_point(0.0, Color(1.0, 1.0, 1.0, 0.0))
+	grad.add_point(0.12, Color(1.0, 1.0, 1.0, max_alpha))
+	grad.add_point(0.85, Color(0.85, 0.90, 0.88, max_alpha * 0.85))
+	grad.add_point(1.0, Color(0.80, 0.85, 0.85, 0.0))
+	leaves.color_ramp = grad
+	return leaves
+
+func _update_leaf_emitters_position() -> void:
+	var active_cam: Camera2D = get_viewport().get_camera_2d()
+	var center: Vector2 = active_cam.get_screen_center_position() if is_instance_valid(active_cam) else Vector2(160.0, 90.0)
+	# Emite novas folhas acima da tela atual; como local_coords = false, as folhas já no ar não sobem com o pulo
+	var emitter_pos := Vector2(center.x + 40.0, center.y - 105.0)
+	if is_instance_valid(_folhas_fundo):
+		_folhas_fundo.global_position = emitter_pos
+	if is_instance_valid(_folhas_frente):
+		_folhas_frente.global_position = emitter_pos
+
+func _process(_delta: float) -> void:
+	_update_leaf_emitters_position()
 
 
 func _mostrar_aviso_checkpoint() -> void:

@@ -22,7 +22,7 @@ const TEX_SOUND_OFF_PRESS = preload("res://assets/art/ui/pressed_soundoff.png")
 const SOM_CLICK = preload("res://assets/sounds/click.wav")
 
 @onready var overlay: ColorRect = $Overlay
-@onready var fundo: TextureRect = $Fundo
+@onready var fundo: Control = $Fundo
 @onready var botao_continuar: TextureButton = $VBoxContainer/botao_continuar
 @onready var botao_musica: TextureButton = $VBoxContainer/botao_musica
 @onready var botao_som: TextureButton = $VBoxContainer/botao_som
@@ -51,9 +51,9 @@ func configurar_modo_pause(ativo: bool) -> void:
 		overlay.visible = ativo
 	if fundo:
 		if ativo:
-			fundo.self_modulate = Color(1.0, 1.0, 1.0, 0.92)
+			fundo.modulate = Color(1.0, 1.0, 1.0, 0.92)
 		else:
-			fundo.self_modulate = Color(1.0, 1.0, 1.0, 1.0)
+			fundo.modulate = Color(1.0, 1.0, 1.0, 1.0)
 	_atualizar_botoes()
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -69,11 +69,11 @@ func _unhandled_input(event: InputEvent) -> void:
 		return
 		
 	if is_pause_mode:
+		get_viewport().set_input_as_handled()
 		_on_botao_continuar_pressed()
-		get_viewport().set_input_as_handled()
 	elif get_tree().current_scene == self:
-		_on_botao_voltar_pressed()
 		get_viewport().set_input_as_handled()
+		_on_botao_voltar_pressed()
 
 func _atualizar_botoes() -> void:
 	_atualizar_botao_musica()

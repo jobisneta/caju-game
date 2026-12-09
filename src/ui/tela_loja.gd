@@ -4,7 +4,7 @@ extends Control
 ## Permite comprar skins usando moedas globais (GameManager.global_coins)
 ## e alternar entre as skins adquiridas com persistência em user://profile.cfg.
 
-const TEXTURE_FUNDO = preload("res://assets/art/ui/fundo.png")
+const FUNDO_ANIMADO_SCENE = preload("res://src/ui/fundo_menu_animado.tscn")
 const TEXTURE_CAIXA = preload("res://assets/art/ui/caixa_dialogo.png")
 const TEXTURE_FUNDO_BOTAO = preload("res://assets/art/ui/fundo_botao.png")
 const TEXTURE_VOLTAR = preload("res://assets/art/ui/botao_voltar.png")
@@ -13,13 +13,18 @@ const TEXTURE_MOEDA = preload("res://assets/art/world/objects/moeda.png")
 const FONT = preload("res://assets/art/ui/PixelifySans-VariableFont_wght.ttf")
 const SOM_COMPRA = preload("res://assets/sounds/pickup.mp3")
 
+const CARDS_PER_VIEW: int = 3
+
 var _coins_label: Label = null
 var _cards_container: HBoxContainer = null
+var _btn_prev: Button = null
+var _btn_next: Button = null
 var _feedback_label: Label = null
 var _feedback_tween: Tween = null
 var _preview_atlases: Array[AtlasTexture] = []
 var _preview_timer: float = 0.0
 var _preview_frame: int = 0
+var _scroll_index: int = 0
 
 func _ready() -> void:
 	_build_ui()
@@ -46,13 +51,10 @@ func _process(delta: float) -> void:
 				atlas.region = Rect2(0, frame_y, 32, 32)
 
 func _build_ui() -> void:
-	# Fundo
-	var bg := TextureRect.new()
+	# Fundo 2D animado (sem Caju caminhando para não competir com os cards)
+	var bg := FUNDO_ANIMADO_SCENE.instantiate() as FundoMenuAnimado
 	bg.name = "Fundo"
-	bg.texture = TEXTURE_FUNDO
-	bg.set_anchors_preset(Control.PRESET_FULL_RECT)
-	bg.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
-	bg.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	bg.show_caju = false
 	add_child(bg)
 
 	# Escurecimento sutil para destacar os cards
@@ -63,20 +65,39 @@ func _build_ui() -> void:
 	dim.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(dim)
 
-	# Título no topo
-	var title := Label.new()
-	title.name = "TituloLoja"
-	title.text = "LOJA DE SKINS"
-	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	title.set_anchors_preset(Control.PRESET_TOP_WIDE)
-	title.offset_top = 6
-	title.offset_bottom = 24
-	title.add_theme_font_override("font", FONT)
-	title.add_theme_font_size_override("font_size", 11)
-	title.add_theme_color_override("font_color", Color(1.0, 0.96, 0.85))
-	title.add_theme_color_override("font_outline_color", Color(0.18, 0.12, 0.08))
-	title.add_theme_constant_override("outline_size", 3)
-	add_child(title)
+	# Título no topo com botões secretos nas letras "L" (resetar skins) e "S" (+10 moedas)
+	var title_center := CenterContainer.new()
+	title_center.name = "TituloCenter"
+	title_center.set_anchors_preset(Control.PRESET_TOP_WIDE)
+	title_center.offset_top = 6
+	title_center.offset_bottom = 24
+	title_center.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(title_center)
+
+	var title_hbox := HBoxContainer.new()
+	title_hbox.name = "TituloLoja"
+	title_hbox.add_theme_constant_override("separation", 0)
+	title_hbox.alignment = BoxContainer.ALIGNMENT_CENTER
+	title_hbox.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	title_center.add_child(title_hbox)
+
+	var btn_secret_l := _create_secret_title_letter("L")
+	btn_secret_l.pressed.connect(_on_secret_reset_skins_pressed)
+	title_hbox.add_child(btn_secret_l)
+
+	var title_mid := Label.new()
+	title_mid.text = "OJA DE SKIN"
+	title_mid.add_theme_font_override("font", FONT)
+	title_mid.add_theme_font_size_override("font_size", 11)
+	title_mid.add_theme_color_override("font_color", Color(1.0, 0.96, 0.85))
+	title_mid.add_theme_color_override("font_outline_color", Color(0.18, 0.12, 0.08))
+	title_mid.add_theme_constant_override("outline_size", 3)
+	title_mid.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	title_hbox.add_child(title_mid)
+
+	var btn_secret_s := _create_secret_title_letter("S")
+	btn_secret_s.pressed.connect(_on_secret_add_coins_pressed)
+	title_hbox.add_child(btn_secret_s)
 
 	# Contador de moedas globais no canto superior direito
 	var coins_margin := MarginContainer.new()
@@ -116,7 +137,7 @@ func _build_ui() -> void:
 	coin_icon.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	coins_hbox.add_child(coin_icon)
 
-	# Área central dos cards de skins
+	# Área central com carrossel (setas < > + 3 cards visíveis)
 	var center := CenterContainer.new()
 	center.name = "CardsCenter"
 	center.set_anchors_preset(Control.PRESET_FULL_RECT)
@@ -124,11 +145,25 @@ func _build_ui() -> void:
 	center.offset_bottom = -38
 	add_child(center)
 
+	var carousel_row := HBoxContainer.new()
+	carousel_row.name = "CarouselRow"
+	carousel_row.alignment = BoxContainer.ALIGNMENT_CENTER
+	carousel_row.add_theme_constant_override("separation", 5)
+	center.add_child(carousel_row)
+
+	_btn_prev = _create_nav_button("<")
+	_btn_prev.pressed.connect(_on_prev_pressed)
+	carousel_row.add_child(_btn_prev)
+
 	_cards_container = HBoxContainer.new()
 	_cards_container.name = "CardsContainer"
 	_cards_container.alignment = BoxContainer.ALIGNMENT_CENTER
-	_cards_container.add_theme_constant_override("separation", 8)
-	center.add_child(_cards_container)
+	_cards_container.add_theme_constant_override("separation", 6)
+	carousel_row.add_child(_cards_container)
+
+	_btn_next = _create_nav_button(">")
+	_btn_next.pressed.connect(_on_next_pressed)
+	carousel_row.add_child(_btn_next)
 
 	# Feedback rápido (ex: Moedas insuficientes / Skin comprada)
 	_feedback_label = Label.new()
@@ -160,6 +195,33 @@ func _build_ui() -> void:
 	btn_voltar.pressed.connect(_on_voltar_pressed)
 	footer.add_child(btn_voltar)
 
+func _create_nav_button(symbol: String) -> Button:
+	var btn := Button.new()
+	btn.text = symbol
+	btn.custom_minimum_size = Vector2(18, 28)
+	btn.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	btn.add_theme_font_override("font", FONT)
+	btn.add_theme_font_size_override("font_size", 9)
+	btn.add_theme_color_override("font_color", Color(0.24, 0.16, 0.10))
+	btn.add_theme_color_override("font_hover_color", Color(0.14, 0.08, 0.04))
+	btn.add_theme_color_override("font_pressed_color", Color(0.35, 0.22, 0.12))
+	btn.add_theme_color_override("font_disabled_color", Color(0.35, 0.30, 0.25, 0.45))
+	_apply_button_style(btn)
+	return btn
+
+func _on_prev_pressed() -> void:
+	_tocar_click()
+	_scroll_index = maxi(0, _scroll_index - 1)
+	_rebuild_cards()
+
+func _on_next_pressed() -> void:
+	_tocar_click()
+	if not has_node("/root/GameManager"):
+		return
+	var max_start: int = maxi(0, GameManager.CAJU_SKINS.size() - CARDS_PER_VIEW)
+	_scroll_index = mini(max_start, _scroll_index + 1)
+	_rebuild_cards()
+
 func _refresh_shop() -> void:
 	_update_coins_label()
 	_rebuild_cards()
@@ -180,9 +242,22 @@ func _rebuild_cards() -> void:
 	if not has_node("/root/GameManager"):
 		return
 
-	for skin in GameManager.CAJU_SKINS:
-		var card := _create_skin_card(skin)
+	var total_skins: int = GameManager.CAJU_SKINS.size()
+	var max_start: int = maxi(0, total_skins - CARDS_PER_VIEW)
+	_scroll_index = clampi(_scroll_index, 0, max_start)
+
+	var end_index: int = mini(total_skins, _scroll_index + CARDS_PER_VIEW)
+	for i in range(_scroll_index, end_index):
+		var card := _create_skin_card(GameManager.CAJU_SKINS[i])
 		_cards_container.add_child(card)
+
+	var needs_nav: bool = total_skins > CARDS_PER_VIEW
+	if _btn_prev:
+		_btn_prev.visible = needs_nav
+		_btn_prev.disabled = _scroll_index <= 0
+	if _btn_next:
+		_btn_next.visible = needs_nav
+		_btn_next.disabled = _scroll_index >= max_start
 
 func _create_skin_card(skin: Dictionary) -> PanelContainer:
 	var skin_id: String = str(skin.get("id", "default"))
@@ -192,7 +267,7 @@ func _create_skin_card(skin: Dictionary) -> PanelContainer:
 	var is_equipped: bool = GameManager.equipped_skin == skin_id
 
 	var panel := PanelContainer.new()
-	panel.custom_minimum_size = Vector2(90, 102)
+	panel.custom_minimum_size = Vector2(78, 98)
 	var style := StyleBoxTexture.new()
 	style.texture = TEXTURE_CAIXA
 	style.texture_margin_left = 8
@@ -368,6 +443,51 @@ func _on_voltar_pressed() -> void:
 	_tocar_click()
 	get_tree().change_scene_to_file("res://src/ui/menu_principal.tscn")
 
+func _create_secret_title_letter(letter: String) -> Button:
+	var btn := Button.new()
+	btn.text = letter
+	btn.flat = true
+	btn.focus_mode = Control.FOCUS_NONE
+	btn.mouse_default_cursor_shape = Control.CURSOR_ARROW
+	btn.add_theme_font_override("font", FONT)
+	btn.add_theme_font_size_override("font_size", 11)
+	var title_color := Color(1.0, 0.96, 0.85)
+	btn.add_theme_color_override("font_color", title_color)
+	btn.add_theme_color_override("font_hover_color", title_color)
+	btn.add_theme_color_override("font_pressed_color", title_color)
+	btn.add_theme_color_override("font_outline_color", Color(0.18, 0.12, 0.08))
+	btn.add_theme_constant_override("outline_size", 3)
+	var empty := StyleBoxEmpty.new()
+	empty.content_margin_left = 0
+	empty.content_margin_right = 0
+	empty.content_margin_top = 0
+	empty.content_margin_bottom = 0
+	btn.add_theme_stylebox_override("normal", empty)
+	btn.add_theme_stylebox_override("hover", empty)
+	btn.add_theme_stylebox_override("pressed", empty)
+	btn.add_theme_stylebox_override("focus", empty)
+	return btn
+
+func _on_secret_reset_skins_pressed() -> void:
+	if has_node("/root/GameManager"):
+		GameManager.reset_skins()
+		_tocar_click()
+		_show_feedback("Skins resetadas para a Clássica!", Color(1.0, 0.85, 0.55))
+		_refresh_shop()
+
+func _on_secret_add_coins_pressed() -> void:
+	if has_node("/root/GameManager"):
+		GameManager.add_global_coins(10)
+		_play_sfx(SOM_COMPRA)
+		_show_feedback("+10 moedas adicionadas!", Color(1.0, 0.92, 0.40))
+		_refresh_shop()
+
 func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed("ui_cancel"):
 		_on_voltar_pressed()
+	elif event.is_action_pressed("ui_left") or event.is_action_pressed("left"):
+		if _btn_prev and _btn_prev.visible and not _btn_prev.disabled:
+			_on_prev_pressed()
+	elif event.is_action_pressed("ui_right") or event.is_action_pressed("right"):
+		if _btn_next and _btn_next.visible and not _btn_next.disabled:
+			_on_next_pressed()

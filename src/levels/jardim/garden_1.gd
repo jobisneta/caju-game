@@ -65,6 +65,7 @@ func _ready() -> void:
 	add_child(_dica_tutorial)
 	_setup_dialogo()
 	_setup_crate_link()
+	_setup_garden_ambience()
 
 	# Toca o som de vitória e exibe o aviso na primeira entrada no Quintal (Fase 3)
 	if not get_tree().has_meta("vitoria_fase_3"):
@@ -75,6 +76,165 @@ func _ready() -> void:
 	
 	# Dispara o diálogo no início da fase do quintal
 	call_deferred("iniciar_dialogo_inicial")
+
+var _folhas_fundo: CPUParticles2D = null
+var _folhas_frente: CPUParticles2D = null
+var _borboletas: Array[Dictionary] = []
+var _ambience_time: float = 0.0
+
+func _setup_garden_ambience() -> void:
+	# 1. Folhas claras caindo (camada de fundo e camada da frente, no espaço do mundo)
+	if not has_node("FolhasJardimFundo"):
+		var img := Image.create(4, 3, false, Image.FORMAT_RGBA8)
+		img.fill(Color(0, 0, 0, 0))
+		var leaf_light := Color(0.56, 0.86, 0.36, 0.95)
+		var leaf_mid := Color(0.36, 0.72, 0.26, 0.95)
+		img.set_pixel(1, 0, leaf_light)
+		img.set_pixel(2, 0, leaf_mid)
+		img.set_pixel(0, 1, leaf_mid)
+		img.set_pixel(1, 1, leaf_light)
+		img.set_pixel(2, 1, leaf_mid)
+		img.set_pixel(3, 1, leaf_mid)
+		img.set_pixel(1, 2, leaf_mid)
+		img.set_pixel(2, 2, leaf_mid)
+		var leaf_tex := ImageTexture.create_from_image(img)
+
+		_folhas_fundo = _create_garden_leaf_emitter("FolhasJardimFundo", leaf_tex, -1, 10, 0.75, 1.05, 9.0, 16.0, 0.65)
+		add_child(_folhas_fundo)
+
+		_folhas_frente = _create_garden_leaf_emitter("FolhasJardimFrente", leaf_tex, 8, 7, 1.05, 1.40, 14.0, 24.0, 0.88)
+		add_child(_folhas_frente)
+
+		_update_leaf_emitters_position()
+
+	# 2. Borboletas em pixel art espalhadas pelo jardim
+	if _borboletas.is_empty():
+		var palette: Array[Color] = [
+			Color(1.0, 0.92, 0.35),
+			Color(1.0, 0.72, 0.88),
+			Color(0.96, 0.99, 1.0),
+			Color(0.68, 0.88, 1.0),
+		]
+		var total_butterflies: int = 12
+		for i in range(total_butterflies):
+			var wing_color: Color = palette[i % palette.size()]
+			var frames: Array[Texture2D] = _create_butterfly_frames(wing_color)
+			var sp := Sprite2D.new()
+			sp.name = "BorboletaJardim%d" % i
+			sp.texture = frames[0]
+			var start_x: float = 120.0 + float(i) * (float(CAMERA_LIMIT_RIGHT - 240) / float(total_butterflies)) + randf_range(-60.0, 60.0)
+			var base_y: float = randf_range(34.0, 118.0)
+			var speed: float = randf_range(10.0, 17.0) * (1.0 if i % 2 == 0 else -1.0)
+			sp.position = Vector2(start_x, base_y)
+			sp.flip_h = speed < 0.0
+			sp.z_index = -1 if i % 2 == 0 else 5
+			add_child(sp)
+			_borboletas.append({
+				"node": sp,
+				"frames": frames,
+				"min_x": maxf(40.0, start_x - 180.0),
+				"max_x": minf(float(CAMERA_LIMIT_RIGHT - 40), start_x + 180.0),
+				"base_y": base_y,
+				"speed": speed,
+				"amp": randf_range(5.0, 10.0),
+				"freq": randf_range(2.0, 3.0),
+				"phase": randf_range(0.0, TAU),
+				"flap_timer": randf() * 0.14,
+				"frame_idx": 0,
+			})
+
+func _create_garden_leaf_emitter(node_name: String, tex: Texture2D, z_idx: int, amount: int, min_scale: float, max_scale: float, min_vel: float, max_vel: float, max_alpha: float) -> CPUParticles2D:
+	var leaves := CPUParticles2D.new()
+	leaves.name = node_name
+	leaves.texture = tex
+	leaves.z_index = z_idx
+	leaves.local_coords = false
+	leaves.amount = amount
+	leaves.lifetime = 7.0
+	leaves.preprocess = 5.5
+	leaves.emission_shape = CPUParticles2D.EMISSION_SHAPE_RECTANGLE
+	leaves.emission_rect_extents = Vector2(220.0, 8.0)
+	leaves.direction = Vector2(0.45, 1.0)
+	leaves.spread = 24.0
+	leaves.gravity = Vector2(4.0, 10.0)
+	leaves.initial_velocity_min = min_vel
+	leaves.initial_velocity_max = max_vel
+	leaves.angular_velocity_min = -80.0
+	leaves.angular_velocity_max = 80.0
+	leaves.scale_amount_min = min_scale
+	leaves.scale_amount_max = max_scale
+
+	var grad := Gradient.new()
+	grad.add_point(0.0, Color(1.0, 1.0, 1.0, 0.0))
+	grad.add_point(0.12, Color(1.0, 1.0, 1.0, max_alpha))
+	grad.add_point(0.85, Color(1.0, 0.98, 0.85, max_alpha * 0.85))
+	grad.add_point(1.0, Color(1.0, 0.98, 0.85, 0.0))
+	leaves.color_ramp = grad
+	return leaves
+
+func _create_butterfly_frames(wing_color: Color) -> Array[Texture2D]:
+	var body_color := Color(0.20, 0.14, 0.10)
+	var frames: Array[Texture2D] = []
+
+	var img_open := Image.create(5, 4, false, Image.FORMAT_RGBA8)
+	img_open.fill(Color(0, 0, 0, 0))
+	img_open.set_pixel(0, 0, wing_color)
+	img_open.set_pixel(1, 0, wing_color)
+	img_open.set_pixel(0, 1, wing_color)
+	img_open.set_pixel(1, 1, wing_color)
+	img_open.set_pixel(1, 2, wing_color)
+	img_open.set_pixel(3, 0, wing_color)
+	img_open.set_pixel(4, 0, wing_color)
+	img_open.set_pixel(3, 1, wing_color)
+	img_open.set_pixel(4, 1, wing_color)
+	img_open.set_pixel(3, 2, wing_color)
+	img_open.set_pixel(2, 1, body_color)
+	img_open.set_pixel(2, 2, body_color)
+	frames.append(ImageTexture.create_from_image(img_open))
+
+	var img_closed := Image.create(5, 4, false, Image.FORMAT_RGBA8)
+	img_closed.fill(Color(0, 0, 0, 0))
+	img_closed.set_pixel(1, 1, wing_color)
+	img_closed.set_pixel(1, 2, wing_color)
+	img_closed.set_pixel(3, 1, wing_color)
+	img_closed.set_pixel(3, 2, wing_color)
+	img_closed.set_pixel(2, 1, body_color)
+	img_closed.set_pixel(2, 2, body_color)
+	frames.append(ImageTexture.create_from_image(img_closed))
+
+	return frames
+
+func _update_leaf_emitters_position() -> void:
+	var active_cam: Camera2D = get_viewport().get_camera_2d()
+	var center: Vector2 = active_cam.get_screen_center_position() if is_instance_valid(active_cam) else Vector2(160.0, 90.0)
+	var emitter_pos := Vector2(center.x - 35.0, center.y - 105.0)
+	if is_instance_valid(_folhas_fundo):
+		_folhas_fundo.global_position = emitter_pos
+	if is_instance_valid(_folhas_frente):
+		_folhas_frente.global_position = emitter_pos
+
+func _process(delta: float) -> void:
+	_ambience_time += delta
+	_update_leaf_emitters_position()
+
+	for bf in _borboletas:
+		var sp: Sprite2D = bf["node"]
+		if not is_instance_valid(sp):
+			continue
+		sp.position.x += float(bf["speed"]) * delta
+		sp.position.y = float(bf["base_y"]) + sin(_ambience_time * float(bf["freq"]) + float(bf["phase"])) * float(bf["amp"])
+		if float(bf["speed"]) > 0.0 and sp.position.x > float(bf["max_x"]):
+			bf["speed"] = -absf(float(bf["speed"]))
+			sp.flip_h = true
+		elif float(bf["speed"]) < 0.0 and sp.position.x < float(bf["min_x"]):
+			bf["speed"] = absf(float(bf["speed"]))
+			sp.flip_h = false
+
+		bf["flap_timer"] = float(bf["flap_timer"]) + delta
+		if float(bf["flap_timer"]) >= 0.14:
+			bf["flap_timer"] = 0.0
+			bf["frame_idx"] = 1 - int(bf["frame_idx"])
+			sp.texture = bf["frames"][int(bf["frame_idx"])]
 
 
 func _mostrar_aviso_checkpoint() -> void:
@@ -354,7 +514,7 @@ func _on_level_finished() -> void:
 	if _completed:
 		return
 	_completed = true
-	print("Parabéns! Jogo concluído com sucesso! Retornando ao Menu Principal...")
+	print("Parabéns! Jardim concluído! Iniciando cutscene final...")
 
 	if has_node("/root/GameManager"):
 		get_node("/root/GameManager").bank_run_coins_to_global()
@@ -363,7 +523,7 @@ func _on_level_finished() -> void:
 		get_node("/root/EventBus").level_completed.emit()
 		
 	await get_tree().create_timer(0.4).timeout
-	get_tree().change_scene_to_file("res://src/ui/menu_principal.tscn")
+	get_tree().change_scene_to_file("res://assets/art/world/final.tscn")
 
 func _unhandled_input(event: InputEvent) -> void:
 	# Fallback local se GameManager não estiver presente

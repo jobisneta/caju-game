@@ -12,6 +12,7 @@ const PlayerHUDClass = preload("res://src/ui/player_hud.gd")
 const ItemsHUDClass = preload("res://src/ui/items_hud.gd")
 const CaixaDialogoClass = preload("res://src/ui/caixa_dialogo.tscn")
 const DicaTutorialClass = preload("res://src/ui/dica_tutorial.gd")
+const LuminariaEffectClass = preload("res://src/effects/luminaria_effect.gd")
 const NEXT_LEVEL_PATH = "res://src/levels/home/home_2.tscn"
 
 # Limite superior de Y para considerar que tocou a borda superior da tela
@@ -45,6 +46,16 @@ func _ready() -> void:
 	_dica_tutorial = DicaTutorialClass.new()
 	add_child(_dica_tutorial)
 	_setup_crate_link()
+	_setup_luminaria_effect()
+
+func _setup_luminaria_effect() -> void:
+	var luminaria: Node2D = get_node_or_null("Environment/Luminaria") as Node2D
+	if not luminaria or luminaria.has_node("LuminariaEffect"):
+		return
+	var effect := LuminariaEffectClass.new()
+	effect.name = "LuminariaEffect"
+	effect.position = Vector2(0.0, 32.0)
+	luminaria.add_child(effect)
 
 func _setup_tutorial_popup() -> void:
 	var popup = TutorialPopupClass.new()

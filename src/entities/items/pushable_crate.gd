@@ -139,6 +139,7 @@ func _crush_overlapping_grass_cutters() -> void:
 func _on_fall_completed() -> void:
 	_is_falling = false
 	_crush_overlapping_grass_cutters()
+	_spawn_impact_particles(break_on_land)
 
 	if spawn_scene_on_land:
 		var spawned: Node2D = spawn_scene_on_land.instantiate() as Node2D
@@ -241,3 +242,71 @@ func quebrar_no_lugar() -> void:
 
 	break_on_land = true
 	_on_fall_completed()
+
+func _spawn_impact_particles(is_breaking: bool) -> void:
+	if not is_inside_tree():
+		return
+	var target_parent: Node = get_tree().current_scene if get_tree() and get_tree().current_scene else get_parent()
+	if not target_parent:
+		return
+
+	var impact_pos: Vector2 = target_box.global_position if (target_box and not is_breaking) else global_position
+
+	# 1. Nuvem de poeira espalhando lateralmente na base da caixa
+	var dust := CPUParticles2D.new()
+	dust.name = "CrateDustParticles"
+	dust.global_position = impact_pos + Vector2(0.0, 12.0)
+	dust.z_index = 6
+	dust.one_shot = true
+	dust.explosiveness = 0.88
+	dust.amount = 16
+	dust.lifetime = 0.55
+	dust.randomness = 0.40
+	dust.local_coords = false
+	dust.emission_shape = CPUParticles2D.EMISSION_SHAPE_RECTANGLE
+	dust.emission_rect_extents = Vector2(12.0, 2.0)
+	dust.direction = Vector2(0.0, -0.35)
+	dust.spread = 120.0
+	dust.gravity = Vector2(0.0, -14.0)
+	dust.initial_velocity_min = 16.0
+	dust.initial_velocity_max = 42.0
+	dust.scale_amount_min = 2.0
+	dust.scale_amount_max = 3.6
+
+	var dust_grad := Gradient.new()
+	dust_grad.set_color(0, Color(0.86, 0.80, 0.70, 0.80))
+	dust_grad.set_color(1, Color(0.92, 0.88, 0.82, 0.0))
+	dust.color_ramp = dust_grad
+
+	target_parent.add_child(dust)
+	dust.emitting = true
+	dust.finished.connect(dust.queue_free)
+
+	# 2. Lascas de madeira quando a caixa estilhaça ao cair
+	if is_breaking:
+		var splinters := CPUParticles2D.new()
+		splinters.name = "CrateWoodSplinters"
+		splinters.global_position = impact_pos
+		splinters.z_index = 7
+		splinters.one_shot = true
+		splinters.explosiveness = 0.92
+		splinters.amount = 14
+		splinters.lifetime = 0.55
+		splinters.randomness = 0.35
+		splinters.local_coords = false
+		splinters.direction = Vector2(0.0, -1.0)
+		splinters.spread = 75.0
+		splinters.gravity = Vector2(0.0, 260.0)
+		splinters.initial_velocity_min = 38.0
+		splinters.initial_velocity_max = 86.0
+		splinters.scale_amount_min = 1.6
+		splinters.scale_amount_max = 2.8
+
+		var wood_grad := Gradient.new()
+		wood_grad.set_color(0, Color(0.62, 0.40, 0.22, 1.0))
+		wood_grad.set_color(1, Color(0.38, 0.24, 0.12, 0.0))
+		splinters.color_ramp = wood_grad
+
+		target_parent.add_child(splinters)
+		splinters.emitting = true
+		splinters.finished.connect(splinters.queue_free)

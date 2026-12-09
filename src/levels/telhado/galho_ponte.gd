@@ -51,7 +51,6 @@ func derrubar() -> void:
 		area_interacao.monitoring = false
 		area_interacao.monitorable = false
 	
-	var angulo_final: float = rotation_degrees - 90.0
 	var tween := create_tween()
 	tween.tween_property(self, "rotation_degrees", 0.0, duracao_queda)\
 		.set_trans(Tween.TRANS_BOUNCE)\

@@ -53,6 +53,9 @@ normal = Vector2(-1, 0)
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_wxgli"]
 size = Vector2(36, 170)
 
+[sub_resource type="CanvasItemMaterial" id="CanvasItemMaterial_luz_luminaria"]
+blend_mode = 1
+
 [node name="LevelHome2" type="Node2D" unique_id=854622646]
 script = ExtResource("1_2home")
 
@@ -105,6 +108,14 @@ texture = ExtResource("6_qpk70")
 [node name="CollisionShape2D" type="CollisionShape2D" parent="Environment/Luminaria" unique_id=183789600]
 position = Vector2(0, 30.5)
 shape = SubResource("RectangleShape2D_464tc")
+
+[node name="LuzLuminaria" type="Polygon2D" parent="Environment" unique_id=1891947480]
+z_index = 2
+material = SubResource("CanvasItemMaterial_luz_luminaria")
+position = Vector2(468, 21)
+color = Color(1, 0.9, 0.42, 0.5)
+polygon = PackedVector2Array(-32, 32, 32, 32, 53, 100, -56, 100)
+vertex_colors = PackedColorArray(1, 0.92, 0.48, 0.36, 1, 0.92, 0.48, 0.36, 1, 0.92, 0.48, 0.02, 1, 0.92, 0.48, 0.02)
 
 [node name="Prateleira" type="StaticBody2D" parent="Environment" unique_id=438107696]
 position = Vector2(356, 82)

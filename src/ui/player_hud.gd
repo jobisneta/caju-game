@@ -11,7 +11,11 @@ const TEXTURE_PORTRAIT_CAJU = preload("res://assets/art/ui/personagem_caju.png")
 const TEXTURE_PORTRAIT_KIKI = preload("res://assets/art/ui/personagem_kiki.png")
 const TEXTURE_PORTRAIT_TODY = preload("res://assets/art/ui/personagem_tody.png")
 const TEXTURE_MOEDA = preload("res://assets/art/world/objects/moeda.png")
+const TEXTURE_CAIXA = preload("res://assets/art/ui/caixa_dialogo.png")
 const FONT = preload("res://assets/art/ui/PixelifySans-VariableFont_wght.ttf")
+
+const DISTANCE_WARNING_SHOW: float = 340.0
+const DISTANCE_WARNING_HIDE: float = 300.0
 
 @export var max_health: int = 3
 var current_health: int = 3
@@ -24,6 +28,10 @@ var coin_count_label: Label
 var coin_icon: TextureRect
 var _pending_coin_arrivals: int = 0
 var _coin_pulse_tween: Tween
+var _distance_warning_panel: PanelContainer = null
+var _distance_warning_label: Label = null
+var _distance_warning_active: bool = false
+var _distance_warning_pulse_time: float = 0.0
 
 func _ready() -> void:
 	layer = 10 # Acima do jogo e câmera, abaixo do tutorial (100)
@@ -31,6 +39,7 @@ func _ready() -> void:
 	if not portrait or heart_icons.is_empty():
 		_build_ui()
 	_ensure_coin_hud()
+	_ensure_distance_warning_hud()
 	
 	_connect_events()
 	if has_node("/root/GameManager"):
@@ -40,6 +49,9 @@ func _ready() -> void:
 	else:
 		set_health(max_health)
 		set_coins(0)
+
+func _process(delta: float) -> void:
+	_update_distance_warning(delta)
 
 func _build_ui() -> void:
 	if get_node_or_null("HUDControl"):
@@ -312,3 +324,94 @@ func _on_player_health_changed(_player: CharacterBody2D, new_health: int, _max_h
 
 func _on_coins_updated(total_coins: int) -> void:
 	set_coins(total_coins)
+
+func _ensure_distance_warning_hud() -> void:
+	var root_control: Control = get_node_or_null("HUDControl") as Control
+	if not root_control or root_control.get_node_or_null("DistanceWarningCenter"):
+		return
+
+	var center := CenterContainer.new()
+	center.name = "DistanceWarningCenter"
+	center.set_anchors_preset(Control.PRESET_BOTTOM_WIDE)
+	center.offset_top = -26
+	center.offset_bottom = -6
+	center.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	root_control.add_child(center)
+
+	_distance_warning_panel = PanelContainer.new()
+	_distance_warning_panel.name = "DistanceWarningPanel"
+	_distance_warning_panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_distance_warning_panel.visible = false
+	_distance_warning_panel.modulate.a = 0.0
+
+	var style := StyleBoxTexture.new()
+	style.texture = TEXTURE_CAIXA
+	style.texture_margin_left = 2
+	style.texture_margin_top = 2
+	style.texture_margin_right = 2
+	style.texture_margin_bottom = 2
+	style.content_margin_left = 7
+	style.content_margin_right = 7
+	style.content_margin_top = 2
+	style.content_margin_bottom = 2
+	_distance_warning_panel.add_theme_stylebox_override("panel", style)
+	center.add_child(_distance_warning_panel)
+
+	_distance_warning_label = Label.new()
+	_distance_warning_label.name = "DistanceWarningLabel"
+	_distance_warning_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_distance_warning_label.add_theme_font_override("font", FONT)
+	_distance_warning_label.add_theme_font_size_override("font_size", 7)
+	_distance_warning_label.add_theme_color_override("font_color", Color(0.68, 0.16, 0.10))
+	_distance_warning_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_distance_warning_panel.add_child(_distance_warning_label)
+
+func _update_distance_warning(delta: float) -> void:
+	if not _distance_warning_panel or not _distance_warning_label:
+		return
+	if not has_node("/root/GameManager"):
+		_distance_warning_panel.visible = false
+		return
+
+	var gm = get_node("/root/GameManager")
+	var active: CharacterBody2D = gm.active_player
+	if not is_instance_valid(active) or gm.players.size() < 2:
+		_distance_warning_active = false
+		_distance_warning_panel.visible = false
+		return
+
+	var farthest_dx: float = 0.0
+	var farthest_companion: CharacterBody2D = null
+	for p in gm.players:
+		if not is_instance_valid(p) or p == active:
+			continue
+		var dx: float = p.global_position.x - active.global_position.x
+		if absf(dx) > absf(farthest_dx):
+			farthest_dx = dx
+			farthest_companion = p
+
+	var dist: float = absf(farthest_dx)
+	if not _distance_warning_active and dist >= DISTANCE_WARNING_SHOW:
+		_distance_warning_active = true
+		_distance_warning_pulse_time = 0.0
+		_distance_warning_panel.visible = true
+	elif _distance_warning_active and dist <= DISTANCE_WARNING_HIDE:
+		_distance_warning_active = false
+
+	if _distance_warning_active and is_instance_valid(farthest_companion):
+		var comp_name: String = "Companheiro"
+		if "character_name" in farthest_companion and str(farthest_companion.character_name) != "":
+			comp_name = str(farthest_companion.character_name)
+		if farthest_dx < 0.0:
+			_distance_warning_label.text = "← %s está longe! (TAB)" % comp_name
+		else:
+			_distance_warning_label.text = "%s está longe! → (TAB)" % comp_name
+
+		_distance_warning_pulse_time += delta
+		var target_alpha: float = 0.82 + sin(_distance_warning_pulse_time * 4.5) * 0.16
+		_distance_warning_panel.modulate.a = move_toward(_distance_warning_panel.modulate.a, target_alpha, delta * 5.0)
+	else:
+		if _distance_warning_panel.visible:
+			_distance_warning_panel.modulate.a = move_toward(_distance_warning_panel.modulate.a, 0.0, delta * 5.0)
+			if _distance_warning_panel.modulate.a <= 0.02:
+				_distance_warning_panel.visible = false

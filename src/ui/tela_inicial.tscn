@@ -1,7 +1,7 @@
 [gd_scene format=3 uid="uid://p1tlfcmqdtfg"]
 
 [ext_resource type="Script" uid="uid://bq0fnrf30lta2" path="res://src/ui/tela_inicial.gd" id="1_5l16s"]
-[ext_resource type="Texture2D" uid="uid://pge2d5s5j6lf" path="res://assets/art/ui/fundo.png" id="1_tg440"]
+[ext_resource type="PackedScene" path="res://src/ui/fundo_menu_animado.tscn" id="1_tg440"]
 [ext_resource type="Texture2D" uid="uid://chxne55pu5djo" path="res://assets/art/ui/logo.png" id="2_5l16s"]
 [ext_resource type="Texture2D" uid="uid://bqv7ss2fesp3b" path="res://assets/art/ui/botao_jogar.png" id="3_5qomr"]
 [ext_resource type="Texture2D" uid="uid://hb3k24h1sg0j" path="res://assets/art/ui/pressed_jogar.png" id="4_4y85x"]
@@ -15,11 +15,8 @@ grow_horizontal = 2
 grow_vertical = 2
 script = ExtResource("1_5l16s")
 
-[node name="Fundo" type="TextureRect" parent="." unique_id=148491366]
-layout_mode = 0
-offset_right = 40.0
-offset_bottom = 40.0
-texture = ExtResource("1_tg440")
+[node name="Fundo" parent="." unique_id=148491366 instance=ExtResource("1_tg440")]
+layout_mode = 1
 
 [node name="Logo" type="TextureRect" parent="." unique_id=514668820]
 layout_mode = 1

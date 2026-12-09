@@ -156,7 +156,7 @@ autoplay = "idle"
 frame_progress = 0.9330201
 
 [node name="Camera2D" type="Camera2D" parent="." unique_id=405211235]
-process_callback = 0
+process_callback = 1
 limit_left = 0
 limit_top = 0
 limit_right = 645

@@ -121,32 +121,90 @@ func _spawn_break_particles() -> void:
 	if not target_parent:
 		return
 
-	var p := CPUParticles2D.new()
-	p.name = "PotBreakParticles"
-	p.global_position = global_position
-	p.z_index = 6
-	p.one_shot = true
-	p.explosiveness = 0.85
-	p.amount = 16
-	p.lifetime = 0.45
-	p.randomness = 0.35
-	p.local_coords = false
-	p.direction = Vector2(0.0, -1.0)
-	p.spread = 65.0
-	p.gravity = Vector2(0.0, 260.0)
-	p.initial_velocity_min = 35.0
-	p.initial_velocity_max = 80.0
-	p.scale_amount_min = 1.4
-	p.scale_amount_max = 2.4
+	# 1. Cacos de barro / terracota
+	var shards := CPUParticles2D.new()
+	shards.name = "PotBreakShards"
+	shards.global_position = global_position
+	shards.z_index = 6
+	shards.one_shot = true
+	shards.explosiveness = 0.90
+	shards.amount = 18
+	shards.lifetime = 0.50
+	shards.randomness = 0.35
+	shards.local_coords = false
+	shards.direction = Vector2(0.0, -1.0)
+	shards.spread = 70.0
+	shards.gravity = Vector2(0.0, 260.0)
+	shards.initial_velocity_min = 40.0
+	shards.initial_velocity_max = 88.0
+	shards.scale_amount_min = 1.6
+	shards.scale_amount_max = 2.8
 
-	var grad := Gradient.new()
-	grad.set_color(0, Color(0.68, 0.34, 0.18, 1.0))
-	grad.set_color(1, Color(0.36, 0.20, 0.10, 0.0))
-	p.color_ramp = grad
+	var shard_grad := Gradient.new()
+	shard_grad.set_color(0, Color(0.76, 0.38, 0.20, 1.0))
+	shard_grad.set_color(1, Color(0.42, 0.20, 0.10, 0.0))
+	shards.color_ramp = shard_grad
 
-	target_parent.add_child(p)
-	p.emitting = true
-	p.finished.connect(p.queue_free)
+	target_parent.add_child(shards)
+	shards.emitting = true
+	shards.finished.connect(shards.queue_free)
+
+	# 2. Terra escura e nuvem de poeira na base do impacto
+	var soil := CPUParticles2D.new()
+	soil.name = "PotBreakSoilDust"
+	soil.global_position = global_position + Vector2(0.0, 4.0)
+	soil.z_index = 6
+	soil.one_shot = true
+	soil.explosiveness = 0.85
+	soil.amount = 14
+	soil.lifetime = 0.55
+	soil.randomness = 0.4
+	soil.local_coords = false
+	soil.direction = Vector2(0.0, -0.5)
+	soil.spread = 115.0
+	soil.gravity = Vector2(0.0, 90.0)
+	soil.initial_velocity_min = 18.0
+	soil.initial_velocity_max = 48.0
+	soil.scale_amount_min = 1.8
+	soil.scale_amount_max = 3.2
+
+	var soil_grad := Gradient.new()
+	soil_grad.set_color(0, Color(0.46, 0.32, 0.22, 0.85))
+	soil_grad.set_color(1, Color(0.72, 0.64, 0.54, 0.0))
+	soil.color_ramp = soil_grad
+
+	target_parent.add_child(soil)
+	soil.emitting = true
+	soil.finished.connect(soil.queue_free)
+
+	# 3. Folhinhas e pétalas leves flutuando após a quebra
+	var leaves := CPUParticles2D.new()
+	leaves.name = "PotBreakLeaves"
+	leaves.global_position = global_position + Vector2(0.0, -4.0)
+	leaves.z_index = 7
+	leaves.one_shot = true
+	leaves.explosiveness = 0.80
+	leaves.amount = 10
+	leaves.lifetime = 0.85
+	leaves.randomness = 0.45
+	leaves.local_coords = false
+	leaves.direction = Vector2(0.0, -1.0)
+	leaves.spread = 80.0
+	leaves.gravity = Vector2(0.0, 42.0)
+	leaves.initial_velocity_min = 24.0
+	leaves.initial_velocity_max = 52.0
+	leaves.scale_amount_min = 1.5
+	leaves.scale_amount_max = 2.4
+
+	var leaf_grad := Gradient.new()
+	leaf_grad.add_point(0.0, Color(0.32, 0.72, 0.28, 1.0))
+	leaf_grad.add_point(0.55, Color(0.95, 0.52, 0.68, 0.90))
+	leaf_grad.add_point(1.0, Color(1.0, 0.86, 0.40, 0.0))
+	leaves.color_ramp = leaf_grad
+
+	target_parent.add_child(leaves)
+	leaves.emitting = true
+	leaves.finished.connect(leaves.queue_free)
 
 func _play_break_sfx() -> void:
 	if has_node("/root/GameManager"):

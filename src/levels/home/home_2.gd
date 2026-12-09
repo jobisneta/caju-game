@@ -21,6 +21,7 @@ var _shelf_bottle_positions: Array[Vector2] = []
 var _has_collected_item: bool = false
 
 const DicaTutorialClass = preload("res://src/ui/dica_tutorial.gd")
+const LuminariaEffectClass = preload("res://src/effects/luminaria_effect.gd")
 var _dica_tutorial: DicaTutorial = null
 
 func _ready() -> void:
@@ -38,6 +39,7 @@ func _ready() -> void:
 	_setup_player_hud()
 	_setup_items_hud()
 	_setup_bottle_spawner()
+	_setup_luminaria_effect()
 	_setup_dica_tutorial()
 	_mostrar_aviso_checkpoint()
 	
@@ -45,6 +47,15 @@ func _ready() -> void:
 		var eb = get_node("/root/EventBus")
 		if not eb.item_collected.is_connected(_on_item_collected):
 			eb.item_collected.connect(_on_item_collected)
+
+func _setup_luminaria_effect() -> void:
+	var luminaria: Node2D = get_node_or_null("Environment/Luminaria") as Node2D
+	if not luminaria or luminaria.has_node("LuminariaEffect"):
+		return
+	var effect := LuminariaEffectClass.new()
+	effect.name = "LuminariaEffect"
+	effect.position = Vector2(0.0, 32.0)
+	luminaria.add_child(effect)
 
 func _setup_tutorial_popup() -> void:
 	var popup = TutorialPopupClass.new()
