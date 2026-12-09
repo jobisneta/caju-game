@@ -67,6 +67,9 @@ var interact_indicator: Sprite2D = null
 var _indicator_time: float = 0.0
 var _is_interacting: bool = false
 var _is_digging: bool = false
+var jump_locked: bool = false
+@export var respawn_freeze_duration: float = 0.45
+var _respawn_lock_timer: float = 0.0
 
 # Internal kinematics
 var jump_velocity: float
@@ -159,8 +162,9 @@ func _physics_process(delta: float) -> void:
 	else:
 		_coyote_timer = max(0.0, _coyote_timer - delta)
 	
-	# Update jump buffer
+	# Update jump buffer and respawn freeze timer
 	_jump_buffer_timer = max(0.0, _jump_buffer_timer - delta)
+	_respawn_lock_timer = maxf(0.0, _respawn_lock_timer - delta)
 	
 	if is_active:
 		_process_active_input(delta)
@@ -266,6 +270,11 @@ func _physics_process(delta: float) -> void:
 	_update_interact_indicator(delta)
 
 func _process_active_input(delta: float) -> void:
+	if _respawn_lock_timer > 0.0:
+		velocity.x = 0.0
+		_jump_buffer_timer = 0.0
+		return
+
 	if _is_interacting or _is_digging:
 		velocity.x = move_toward(velocity.x, 0.0, friction * delta)
 		return
@@ -280,12 +289,14 @@ func _process_active_input(delta: float) -> void:
 		velocity.x = move_toward(velocity.x, 0.0, friction * delta)
 	
 	# Register jump buffer
-	if _is_jump_just_pressed():
+	if not jump_locked and _is_jump_just_pressed():
 		_jump_buffer_timer = jump_buffer_time
+	elif jump_locked:
+		_jump_buffer_timer = 0.0
 	
 	# Execute jump when buffer is valid and either on floor or in coyote time
-	# (Não permite pular se estiver no meio da escada para evitar bugs)
-	if _jump_buffer_timer > 0.0 and _coyote_timer > 0.0 and not na_escada:
+	# (Não permite pular se estiver no meio da escada ou com pulo travado)
+	if not jump_locked and _jump_buffer_timer > 0.0 and _coyote_timer > 0.0 and not na_escada:
 		_execute_jump()
 	
 	# Variable jump height: release early to perform micro-jumps
@@ -596,7 +607,10 @@ func respawn_at_last_safe_position() -> void:
 		ancora_atual = null
 	if last_safe_position != Vector2.ZERO:
 		global_position = last_safe_position
+		reset_physics_interpolation()
 	velocity = Vector2.ZERO
+	_jump_buffer_timer = 0.0
+	_respawn_lock_timer = respawn_freeze_duration
 	trigger_invulnerability(1.2)
 
 func _exit_tree() -> void:

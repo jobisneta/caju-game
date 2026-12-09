@@ -88,7 +88,7 @@ func _build_ui() -> void:
 	
 	# Instruções de controle com cor escura legível
 	var controls_text = Label.new()
-	controls_text.text = "• Mover: A / D\n• Pular: W  ou  Espaço\n• Trocar  Personagem: TAB\n• Passar  fala: Espaço\n• Interagir: P\n• Pausar: ESC"
+	controls_text.text = "• Mover: A / D | Pular: W ou Espaço\n• Trocar Personagem: TAB\n• Interagir: P\n• Pausar: ESC"
 	controls_text.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	controls_text.add_theme_font_override("font", FONT) # <--- Aplicando a fonte
 	controls_text.add_theme_font_size_override("font_size", 7)

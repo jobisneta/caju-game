@@ -8,7 +8,6 @@ extends StaticBody2D
 
 var detector_topo: Area2D = null
 var _quebrando: bool = false
-var _caju_preso: CharacterBody2D = null
 
 func _ready() -> void:
 	collision_layer = 1
@@ -28,36 +27,23 @@ func _ready() -> void:
 	else:
 		push_error("GalhoFinal: adicione um nó Area2D (DetectorTopo) como filho deste galho.")
 
-func _physics_process(delta: float) -> void:
-	# Enquanto quebra/cai, mantém o Caju sem controle (não pula nem foge) e aplica gravidade
-	if _quebrando:
-		if is_instance_valid(_caju_preso):
-			_caju_preso.velocity.x = 0.0
-			_caju_preso.velocity.y += 980.0 * delta
-			_caju_preso.move_and_slide()
-		return
-
-	if not detector_topo:
+func _physics_process(_delta: float) -> void:
+	if _quebrando or not detector_topo:
 		return
 
 	for body in detector_topo.get_overlapping_bodies():
 		if body.is_in_group("player") and body.get("character_id") == "caju":
 			if body.is_on_floor() or body.velocity.y >= 0.0:
-				_quebrar_e_transicionar(body as CharacterBody2D)
+				_quebrar_e_transicionar(body)
 				break
 
-func _quebrar_e_transicionar(caju: CharacterBody2D) -> void:
+func _quebrar_e_transicionar(caju_body: Node = null) -> void:
 	_quebrando = true
-	_caju_preso = caju
-
-	# Trava o script do Caju imediatamente para ignorar input de pulo e movimento
-	if is_instance_valid(_caju_preso):
-		_caju_preso.set_physics_process(false)
-		_caju_preso.set_process_unhandled_input(false)
-		_caju_preso.velocity = Vector2.ZERO
-		if "anim" in _caju_preso and _caju_preso.anim:
-			_caju_preso.anim.play("idle")
-
+	if is_instance_valid(caju_body):
+		if "jump_locked" in caju_body:
+			caju_body.jump_locked = true
+		if "_jump_buffer_timer" in caju_body:
+			caju_body._jump_buffer_timer = 0.0
 	if detector_topo:
 		detector_topo.set_deferred("monitoring", false)
 
@@ -79,10 +65,6 @@ func _quebrar_e_transicionar(caju: CharacterBody2D) -> void:
 	# 2. Desativa o chão para o Caju cair junto com o galho
 	if colisor:
 		colisor.set_deferred("disabled", true)
-
-	if is_instance_valid(_caju_preso) and "anim" in _caju_preso and _caju_preso.anim:
-		if _caju_preso.anim.sprite_frames and _caju_preso.anim.sprite_frames.has_animation("fall"):
-			_caju_preso.anim.play("fall")
 
 	var tween_queda := create_tween().set_parallel(true)
 	tween_queda.tween_property(self, "position:y", position.y + 240.0, tempo_queda_antes_trocar)\

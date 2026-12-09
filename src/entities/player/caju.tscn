@@ -149,7 +149,7 @@ animation = &"interact"
 autoplay = "idle"
 
 [node name="Camera2D" type="Camera2D" parent="." unique_id=405211235]
-process_callback = 1
+process_callback = 0
 limit_left = 0
 limit_top = 0
 limit_right = 645
