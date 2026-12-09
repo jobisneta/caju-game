@@ -1,25 +1,25 @@
 [gd_scene format=3 uid="uid://vd3yerq666sm"]
 
-[ext_resource type="Script" uid="uid://d1q3pib1yhxvi" path="res://src/levels/home/home_1.gd" id="1_enpsc"]
-[ext_resource type="Texture2D" uid="uid://m3h5v0eis75c" path="res://assets/art/world/home/background.png" id="2_noxfy"]
-[ext_resource type="Texture2D" uid="uid://rtw1ffmcij6r" path="res://assets/art/world/home/shelf.png" id="3_tefyx"]
-[ext_resource type="Texture2D" uid="uid://ch3lqw3rgtkoq" path="res://assets/art/world/home/luminaria.png" id="4_0nfni"]
-[ext_resource type="Texture2D" uid="uid://cjx12c7kg0bmd" path="res://assets/art/world/home/shelf_2.png" id="5_nbfdl"]
-[ext_resource type="Script" uid="uid://cdyme22tybtux" path="res://src/entities/items/pushable_crate.gd" id="6_ye67y"]
-[ext_resource type="Texture2D" uid="uid://bjusljfxultd1" path="res://assets/raw/crate.png" id="7_62a1r"]
-[ext_resource type="AudioStream" uid="uid://lslo7ow8xd3j" path="res://assets/sounds/som_caixa.mp3" id="8_isvw2"]
-[ext_resource type="Texture2D" uid="uid://c2bpfymlv2f3w" path="res://assets/raw/table.png" id="9_q82k1"]
-[ext_resource type="Texture2D" uid="uid://b4buqfkrfenfh" path="res://assets/art/world/home/chair.png" id="10_prq4m"]
-[ext_resource type="Texture2D" uid="uid://b2evywmehr5er" path="res://assets/art/world/home/ground.png" id="11_rd2hw"]
-[ext_resource type="PackedScene" uid="uid://c8m3k2v7w1xyq" path="res://src/entities/items/bottle/bottle.tscn" id="12_8q0xl"]
-[ext_resource type="Texture2D" uid="uid://cv4noqjb4nm5e" path="res://assets/art/world/home/escada1.png" id="13_txr4c"]
-[ext_resource type="PackedScene" uid="uid://cmlkcuy4xqkcj" path="res://src/entities/player/caju.tscn" id="14_akndv"]
-[ext_resource type="PackedScene" path="res://src/ui/player_hud.tscn" id="15_d4m5n"]
-[ext_resource type="PackedScene" uid="uid://c6v2j8xap2lkn" path="res://src/ui/items_hud.tscn" id="16_n1x65"]
-[ext_resource type="AudioStream" uid="uid://2w74yjm877cg" path="res://assets/sounds/musica_casa.ogg" id="17_n4xgo"]
+[ext_resource type="Script" uid="uid://d1q3pib1yhxvi" path="res://src/levels/home/home_1.gd" id="1_cb6yw"]
+[ext_resource type="Texture2D" uid="uid://m3h5v0eis75c" path="res://assets/art/world/home/background.png" id="2_cn4pm"]
+[ext_resource type="Texture2D" uid="uid://b2evywmehr5er" path="res://assets/art/world/home/ground.png" id="3_ev24y"]
+[ext_resource type="Texture2D" uid="uid://rtw1ffmcij6r" path="res://assets/art/world/home/shelf.png" id="4_oivcu"]
+[ext_resource type="Texture2D" uid="uid://ch3lqw3rgtkoq" path="res://assets/art/world/home/luminaria.png" id="5_2yk14"]
+[ext_resource type="Texture2D" uid="uid://cjx12c7kg0bmd" path="res://assets/art/world/home/shelf_2.png" id="6_r2xmp"]
+[ext_resource type="PackedScene" uid="uid://c8m3k2v7w1xyq" path="res://src/entities/items/bottle/bottle.tscn" id="7_1nxye"]
+[ext_resource type="Texture2D" uid="uid://c2bpfymlv2f3w" path="res://assets/raw/table.png" id="7_ev24y"]
+[ext_resource type="Texture2D" uid="uid://cv4noqjb4nm5e" path="res://assets/art/world/home/escada1.png" id="8_enpsc"]
+[ext_resource type="AudioStream" uid="uid://lslo7ow8xd3j" path="res://assets/sounds/som_caixa.mp3" id="8_noxfy"]
+[ext_resource type="Texture2D" uid="uid://b4buqfkrfenfh" path="res://assets/art/world/home/chair.png" id="8_oivcu"]
+[ext_resource type="PackedScene" uid="uid://cmlkcuy4xqkcj" path="res://src/entities/player/caju.tscn" id="9_noxfy"]
+[ext_resource type="Texture2D" uid="uid://bjusljfxultd1" path="res://assets/raw/crate.png" id="9_oivcu"]
+[ext_resource type="PackedScene" path="res://src/ui/player_hud.tscn" id="10_tefyx"]
+[ext_resource type="Script" uid="uid://cdyme22tybtux" path="res://src/entities/items/pushable_crate.gd" id="11_crate"]
+[ext_resource type="PackedScene" uid="uid://c6v2j8xap2lkn" path="res://src/ui/items_hud.tscn" id="12_ihud"]
+[ext_resource type="AudioStream" uid="uid://2w74yjm877cg" path="res://assets/sounds/musica_casa.ogg" id="16_1nxye"]
 
 [sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_6b1k3"]
-texture = ExtResource("2_noxfy")
+texture = ExtResource("2_cn4pm")
 texture_region_size = Vector2i(320, 180)
 0:0/0 = 0
 
@@ -41,9 +41,6 @@ size = Vector2(64, 9.5)
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_464tc"]
 size = Vector2(64, 4)
 
-[sub_resource type="CanvasItemMaterial" id="CanvasItemMaterial_enpsc"]
-blend_mode = 1
-
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_dtg5i"]
 size = Vector2(64, 4)
 
@@ -62,7 +59,7 @@ size = Vector2(32, 4)
 size = Vector2(36, 170)
 
 [node name="LevelHome" type="Node2D" unique_id=1178154373]
-script = ExtResource("1_enpsc")
+script = ExtResource("1_cb6yw")
 
 [node name="background" type="TileMapLayer" parent="." unique_id=109996418]
 tile_map_data = PackedByteArray(0, 0, 9, 0, 5, 0, 0, 0, 0, 0, 0, 0, 0, 0, 29, 0, 5, 0, 0, 0, 0, 0, 0, 0, 0, 0, 49, 0, 5, 0, 0, 0, 0, 0, 0, 0, 0, 0)
@@ -71,7 +68,7 @@ tile_set = SubResource("TileSet_coyv1")
 [node name="Environment" type="Node2D" parent="." unique_id=30416676]
 
 [node name="Top" type="StaticBody2D" parent="Environment" unique_id=796163333]
-position = Vector2(265, -3)
+position = Vector2(270, -3)
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="Environment/Top" unique_id=213828763]
 shape = SubResource("WorldBoundaryShape2D_pi8jn")
@@ -91,47 +88,36 @@ collision_mask = 0
 shape = SubResource("WorldBoundaryShape2D_oivcu")
 
 [node name="Armario" type="StaticBody2D" parent="Environment" unique_id=1091545187]
-position = Vector2(143, 128)
+position = Vector2(146, 128)
 collision_mask = 0
 
 [node name="Sprite2D" type="Sprite2D" parent="Environment/Armario" unique_id=1743615643]
-texture = ExtResource("3_tefyx")
+texture = ExtResource("4_oivcu")
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="Environment/Armario" unique_id=1901443123]
 position = Vector2(0, -42.75)
 shape = SubResource("RectangleShape2D_25nce")
 
 [node name="Luminaria" type="StaticBody2D" parent="Environment" unique_id=131377667]
-position = Vector2(274, 32)
+position = Vector2(275, 32)
 collision_mask = 0
 
 [node name="Sprite2D" type="Sprite2D" parent="Environment/Luminaria" unique_id=1212227552]
-texture = ExtResource("4_0nfni")
+texture = ExtResource("5_2yk14")
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="Environment/Luminaria" unique_id=696586680]
 position = Vector2(0, 30)
 shape = SubResource("RectangleShape2D_464tc")
 
-[node name="LuzLuminaria" type="Polygon2D" parent="Environment" unique_id=880836285]
-modulate = Color(1, 1, 0, 1)
-self_modulate = Color(1, 1, 0, 1)
-z_index = 2
-material = SubResource("CanvasItemMaterial_enpsc")
-position = Vector2(-793, 16)
-color = Color(1, 1, 0, 1)
-polygon = PackedVector2Array(1035, 48, 1099, 48, 1120, 116, 1011, 116)
-vertex_colors = PackedColorArray(0.76, 0.88, 1, 0.34, 0.76, 0.88, 1, 0.28, 0.76, 0.88, 1, 0.03, 0.76, 0.88, 1, 0.03)
-
 [node name="Armario2" type="StaticBody2D" parent="Environment" unique_id=1114992734]
-position = Vector2(519, 127)
+position = Vector2(510, 127)
 collision_mask = 0
 
 [node name="Sprite2D" type="Sprite2D" parent="Environment/Armario2" unique_id=1101894391]
-position = Vector2(0, 2)
-texture = ExtResource("3_tefyx")
+texture = ExtResource("4_oivcu")
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="Environment/Armario2" unique_id=1265762589]
-position = Vector2(0, -41)
+position = Vector2(0, -43)
 shape = SubResource("RectangleShape2D_25nce")
 
 [node name="Prateleira2" type="StaticBody2D" parent="Environment" unique_id=757763054]
@@ -139,7 +125,7 @@ position = Vector2(465, 53)
 collision_mask = 0
 
 [node name="Sprite2D" type="Sprite2D" parent="Environment/Prateleira2" unique_id=796283973]
-texture = ExtResource("5_nbfdl")
+texture = ExtResource("6_r2xmp")
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="Environment/Prateleira2" unique_id=391213227]
 position = Vector2(0, -14)
@@ -147,17 +133,17 @@ shape = SubResource("RectangleShape2D_dtg5i")
 
 [node name="CaixaPos1" type="StaticBody2D" parent="Environment" unique_id=906380743]
 position = Vector2(438, 21)
-script = ExtResource("6_ye67y")
+script = ExtResource("11_crate")
 
 [node name="Sprite2D" type="Sprite2D" parent="Environment/CaixaPos1" unique_id=1376098431]
-texture = ExtResource("7_62a1r")
+texture = ExtResource("9_oivcu")
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="Environment/CaixaPos1" unique_id=4148401]
 position = Vector2(-0.5, -0.5)
 shape = SubResource("RectangleShape2D_6ttax")
 
 [node name="SomCair" type="AudioStreamPlayer" parent="Environment/CaixaPos1" unique_id=1183337247]
-stream = ExtResource("8_isvw2")
+stream = ExtResource("8_noxfy")
 volume_db = -5.0
 
 [node name="Prateleira" type="StaticBody2D" parent="Environment" unique_id=1807166561]
@@ -165,7 +151,7 @@ position = Vector2(408, 115)
 collision_mask = 0
 
 [node name="Sprite2D" type="Sprite2D" parent="Environment/Prateleira" unique_id=715616713]
-texture = ExtResource("5_nbfdl")
+texture = ExtResource("6_r2xmp")
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="Environment/Prateleira" unique_id=1763188950]
 position = Vector2(0, -14)
@@ -176,7 +162,7 @@ position = Vector2(395, 83)
 
 [node name="Sprite2D" type="Sprite2D" parent="Environment/CaixaPos2" unique_id=1470151717]
 visible = false
-texture = ExtResource("7_62a1r")
+texture = ExtResource("9_oivcu")
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="Environment/CaixaPos2" unique_id=1788124113]
 position = Vector2(-0.5, -0.5)
@@ -184,31 +170,31 @@ shape = SubResource("RectangleShape2D_6ttax")
 disabled = true
 
 [node name="Mesa" type="StaticBody2D" parent="Environment" unique_id=1410087394]
-position = Vector2(275, 152)
+position = Vector2(274, 152)
 
 [node name="Sprite2D" type="Sprite2D" parent="Environment/Mesa" unique_id=1586443311]
 position = Vector2(0, 5)
-texture = ExtResource("9_q82k1")
+texture = ExtResource("7_ev24y")
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="Environment/Mesa" unique_id=1427156060]
 position = Vector2(0, -18)
 shape = SubResource("RectangleShape2D_pi8jn")
 
 [node name="Cadeira" type="StaticBody2D" parent="Environment" unique_id=2066232186]
-position = Vector2(199, 148)
+position = Vector2(198, 148)
 
 [node name="Sprite2D" type="Sprite2D" parent="Environment/Cadeira" unique_id=69462058]
-texture = ExtResource("10_prq4m")
+texture = ExtResource("8_oivcu")
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="Environment/Cadeira" unique_id=1458982987]
 position = Vector2(0, 2)
 shape = SubResource("RectangleShape2D_vjuni")
 
 [node name="Cadeira2" type="StaticBody2D" parent="Environment" unique_id=1284260035]
-position = Vector2(351, 148)
+position = Vector2(350, 148)
 
 [node name="Sprite2D" type="Sprite2D" parent="Environment/Cadeira2" unique_id=746758248]
-texture = ExtResource("10_prq4m")
+texture = ExtResource("8_oivcu")
 flip_h = true
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="Environment/Cadeira2" unique_id=960686975]
@@ -216,21 +202,21 @@ position = Vector2(0, 2)
 shape = SubResource("RectangleShape2D_vjuni")
 
 [node name="Floor" type="StaticBody2D" parent="Environment" unique_id=113344785]
-position = Vector2(279, 178)
+position = Vector2(289, 178)
 collision_mask = 0
 
 [node name="Sprite2D" type="Sprite2D" parent="Environment/Floor" unique_id=81246088]
 position = Vector2(43.500015, 0)
 scale = Vector2(2.021875, 1)
-texture = ExtResource("11_rd2hw")
+texture = ExtResource("3_ev24y")
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="Environment/Floor" unique_id=381933768]
 shape = SubResource("WorldBoundaryShape2D_2yk14")
 
 [node name="Items" type="Node2D" parent="." unique_id=1080429306]
-position = Vector2(136, 70)
+position = Vector2(139, 70)
 
-[node name="Bottle" parent="Items" unique_id=765116808 instance=ExtResource("12_8q0xl")]
+[node name="Bottle" parent="Items" unique_id=765116808 instance=ExtResource("7_1nxye")]
 position = Vector2(-14, 2)
 
 [node name="escada" type="Area2D" parent="." unique_id=1884546343]
@@ -243,18 +229,18 @@ shape = SubResource("RectangleShape2D_wxgli")
 
 [node name="Sprite2D" type="Sprite2D" parent="escada" unique_id=523027706]
 position = Vector2(-314, 3)
-texture = ExtResource("13_txr4c")
+texture = ExtResource("8_enpsc")
 
-[node name="Caju" parent="." unique_id=189020559 instance=ExtResource("14_akndv")]
+[node name="Caju" parent="." unique_id=189020559 instance=ExtResource("9_noxfy")]
 position = Vector2(31, 160)
 is_active = true
 
-[node name="PlayerHUD" parent="." unique_id=1362306743 instance=ExtResource("15_d4m5n")]
+[node name="PlayerHUD" parent="." unique_id=1362306743 instance=ExtResource("10_tefyx")]
 
-[node name="ItemsHUD" parent="." unique_id=1498302181 instance=ExtResource("16_n1x65")]
+[node name="ItemsHUD" parent="." unique_id=1498302181 instance=ExtResource("12_ihud")]
 
 [node name="musica_fundo" type="AudioStreamPlayer" parent="." unique_id=1735002879]
-stream = ExtResource("17_n4xgo")
+stream = ExtResource("16_1nxye")
 volume_db = -6.0
 autoplay = true
 
